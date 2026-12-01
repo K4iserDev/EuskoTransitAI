@@ -3,6 +3,9 @@ Leemos las variables de entorno del .env importandolo desde load_dotnev y
 recogemos la URI y el Nombre
 """
 
+#docker exec -it mongo-nl-assistant mongosh -u admin -p admin
+
+
 import os
 from dotenv import load_dotenv 
 from pymongo import MongoClient
