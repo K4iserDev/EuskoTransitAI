@@ -6,6 +6,8 @@ recogemos la URI y el Nombre
 import os
 from dotenv import load_dotenv 
 from pymongo import MongoClient
+from pymongo.errors import ServerSelectionTimeoutError, OperationFailure   # ← arriba, con los otros imports
+
 
 load_dotenv()
 
@@ -18,6 +20,11 @@ def get_db():#Una funcion para tener directamente el nombre de la base de datos.
     return client[name]
 
 if __name__ == "__main__":
-    ping = client.admin.command("ping")
-    print(ping)
-    print(client.list_database_names())
+    try:
+        ping = client.admin.command("ping")         
+        print("✅ Zerbitzariarekin konektatuta:", ping)
+        print(client.list_database_names())
+    except ServerSelectionTimeoutError:
+        print("❌ MongoDB ez du erantzuten. Kontenedorea martxan dago?")
+    except OperationFailure as e:
+        print(f"❌ Autentifikazio errorea. Begiratu erabiltzailea/pasahitza : {e}")
