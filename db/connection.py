@@ -23,7 +23,7 @@ if __name__ == "__main__":
     try:
         ping = client.admin.command("ping")         
         print("✅ Zerbitzariarekin konektatuta:", ping)
-        print(client.list_database_names())
+        print("Datubasearen lista:" ,client.list_database_names())
     except ServerSelectionTimeoutError:
         print("❌ MongoDB ez du erantzuten. Kontenedorea martxan dago?")
     except OperationFailure as e:
