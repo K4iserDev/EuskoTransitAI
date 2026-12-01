@@ -70,8 +70,6 @@ def sortu_rutak():
 
 # Zerbitzuak : calendar.txt + calendar_dates.txt dokumentu bakarrean salbuespenak lotuz 
 def sortu_zerbitzuak():
-
-
     salbuespenak = {}
     for fila in read_gtfs("calendar_dates.txt").to_dict("records"):
         service_id = clean_id(fila["service_id"])
@@ -100,6 +98,33 @@ def sortu_zerbitzuak():
     return docs
 
 
+def sortu_tarifak():
+
+    # 1) Arauak fare_id-ka gorde: {"131024": {"origin_zone": "2", "destination_zone": "41"}, ...}
+    arauak = {}
+    for fila in read_gtfs("fare_rules.txt").to_dict("records"):
+        fare_id = clean_id(fila["fare_id"])
+        arauak[fare_id] = {
+            "origin_zone":      clean_id(fila["origin_id"]),
+            "destination_zone": clean_id(fila["destination_id"]),
+        }
+
+    docs = []
+    for fila in read_gtfs("fare_attributes.txt").to_dict("records"):
+        fare_id = clean_id(fila["fare_id"])
+        araua = arauak[fare_id]                     # tarifa honen araua
+        doc = {
+            "_id":              fare_id,
+            "price":            float(fila["price"]),
+            "currency":         fila["currency_type"],
+            "agency_id":        clean_id(fila["agency_id"]),
+            "origin_zone":      araua["origin_zone"],
+            "destination_zone": araua["destination_zone"],
+        }
+        docs.append(doc)
+    return docs
+    
+
 
 
 #Datu basea 
@@ -112,9 +137,11 @@ def load(db, izena, docs):
 
 if __name__ == "__main__":
     db = get_db()
-    print("##############################################")
+    print("----------------------------------------------")
     load(db, "agencies", sortu_agentziak())
-    print("##############################################")
+    print("----------------------------------------------")
     load(db, "routes", sortu_rutak())
-    print("##############################################")
+    print("----------------------------------------------")
     load(db, "services", sortu_zerbitzuak())
+    print("----------------------------------------------")
+    load(db, "fares", sortu_tarifak())
