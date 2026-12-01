@@ -3,15 +3,15 @@
 # Nola erabili:
 #   docker compose up -d      → Asi
 #   docker compose down       → gelditu
-#   docker compose down -v    → Gelditu eta datuak borratu 
+#   docker compose down -v    → Gelditu eta datuak borratu
 
 services:
   mongo:
-    image: mongo:7 #Mognoren imagea
+    image: mongo:7
     container_name: mongo-nl-assistant
     restart: unless-stopped
     ports:
-      - "27017:27017"
+      - "27018:27017"
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
@@ -23,5 +23,37 @@ services:
       timeout: 5s
       retries: 5
 
+  ollama:
+    image: ollama/ollama
+    container_name: ollama-nl-assistant
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  ollama-init:
+    image: ollama/ollama
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: ollama:11434
+    command: ["pull", "${LLM_MODEL:-qwen3:8b}"]
+    restart: "no"
+
 volumes:
   mongo_data:
+  ollama_data:
