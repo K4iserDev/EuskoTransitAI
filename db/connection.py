@@ -9,7 +9,6 @@ from pymongo import MongoClient
 
 load_dotenv()
 
-
 connection = os.getenv("MONGO_URI")
 name = os.getenv("DB_NAME")
 
