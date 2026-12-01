@@ -1,1 +1,27 @@
-verificacion_agregaciones.md
+# docker-compose.yml — MongoDB eta LLM ren proiektuaren hasiera.
+
+# Nola erabili:
+#   docker compose up -d      → Asi
+#   docker compose down       → gelditu
+#   docker compose down -v    → Gelditu eta datuak borratu 
+
+services:
+  mongo:
+    image: mongo:7 #Mognoren imagea
+    container_name: mongo-nl-assistant
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mongo_data:
