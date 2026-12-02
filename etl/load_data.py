@@ -1,17 +1,19 @@
+
+"""
+Kode-bloke honetan, ETL prozesua gauzatzen dugu: 
+lehenik, datuak esportatu eta funtzioak 
+erabiliz 6 bilduma ezberdinetan eraldatzen ditugu; ondoren, 
+bilduma horiek datu-basean kargatzen dira.
+"""
+
 from pathlib import Path
 import pandas as pd
 from db.connection import get_db
 from datetime import datetime
 
-"""
-TEXTO
-"""
 
-
-
-
-#Path golbalak deklaratzen ditugu. Erabiltzen da karpeta honetatik raw karpetaren fitxategiak 
-#irakurtzeko
+#Path golbalak deklaratzen ditugu. Erabiltzen da karpeta honetatik raw karpetaren fitxategiak irakurtzeko
+#Aldagai global batzuekin
 BASE = Path(__file__).resolve().parent.parent
 DATA = BASE / "data" / "raw"
 ROUTE_TYPES = {"0": "tranvia", "2": "tren", "7": "funicular"}
@@ -34,14 +36,24 @@ def clean_id(data):
         hitzak = puntu_gabe.split(":")
         return hitzak[-1]
 
-#Egun formatua
+#Data formatua
 def to_date(testua):
     return datetime.strptime(testua, "%Y%m%d")
 
+#Segunduen formatua
+def to_seconds(ordua):
+    h, m, s = ordua.split(":")
+    return int(h) * 3600 + int(m) * 60 + int(s)
 
-#BILDUMAK
+def zatitu_deskribapena(testua):
+    if pd.isna(testua):
+        return None, None
+    zatiak = testua.split(" / ")
+    return zatiak[0], zatiak[-1]
 
-#Agentzien dataseta garbitzen dugu eta datuen izenak murrizten ditugu
+#E & T 
+#BILDUMAK 
+#Agentzien izenak ateratzen eta datuak garbitzen ditugu 
 def sortu_agentziak():
     df = read_gtfs("agency.txt")
     docs = []                          
@@ -57,7 +69,7 @@ def sortu_agentziak():
         docs.append(doc)              
     return docs    
 
-#Ruten dataseta garbitu izenak murriztu 
+#Ruten izenak ateratzen eta trenen zenbakiak ateratzen ditu
 def sortu_rutak():
         df = read_gtfs("routes.txt")
         docs = []             
@@ -73,8 +85,7 @@ def sortu_rutak():
             docs.append(doc)              
         return docs  
 
-
-# Zerbitzuak : calendar.txt + calendar_dates.txt dokumentu bakarrean salbuespenak lotuz 
+#Oporretako egunak kontuan hartzen digutu eta Larunbata eta Igandea. Eta fecha datetimera pasatzen dugu
 def sortu_zerbitzuak():
     salbuespenak = {}
     for fila in read_gtfs("calendar_dates.txt").to_dict("records"):
@@ -103,8 +114,7 @@ def sortu_zerbitzuak():
         docs.append(doc)
     return docs
 
-
-#Tarifari idizeen izenak aldatzen dizkiogu
+#Tarifak zonaldetak banatzen dira eta str tik float era pasatzen dira
 def sortu_tarifak():
     arauak = {}
     for fila in read_gtfs("fare_rules.txt").to_dict("records"):
@@ -129,14 +139,7 @@ def sortu_tarifak():
         docs.append(doc)
     return docs
 
-
-# 
-def zatitu_deskribapena(testua):
-    if pd.isna(testua):
-        return None, None
-    zatiak = testua.split(" / ")
-    return zatiak[0], zatiak[-1]
-
+#Geltoko bakoitza bere nasarekin , sarbidea eta transbordoak 
 def sortu_geltokiak():
     geralekuak = read_gtfs("stops.txt").to_dict("records")     # irakurri behin, bi aldiz erabili
 
@@ -185,15 +188,81 @@ def sortu_geltokiak():
         geltoki_id = clean_id(fila["stop_id"])
         helbidea, udalerria = zatitu_deskribapena(fila["stop_desc"])
         doc = {
-            # ... 6a-ko eremu guztiak berdin (_id, name, address, ...) ...
-            "quays":     nasak.get(geltoki_id, []),
-            "entrances": sarbideak.get(geltoki_id, []),
-            "transfers": transbordoak.get(geltoki_id, []),
+    "_id":          geltoki_id,
+    "name":         fila["stop_name"],
+    "address":      helbidea,
+    "municipality": udalerria,
+    "zone_id":      clean_id(fila["zone_id"]),
+    "wheelchair":   fila["wheelchair_boarding"] == "1",
+    "location": {
+        "type": "Point",
+        "coordinates": [float(fila["stop_lon"]), float(fila["stop_lat"])],
+    },
+    "quays":     nasak.get(geltoki_id, []),
+    "entrances": sarbideak.get(geltoki_id, []),
+    "transfers": transbordoak.get(geltoki_id, []),
+}
+        docs.append(doc)
+    return docs
+
+#Bidaiak agrupatzen ditu izena, estazioa,zona ,linea. Horduak -> Segundutan,
+def sortu_bidaiak():
+
+    geralekuak = read_gtfs("stops.txt").to_dict("records")
+    geltoki_izenak = {}
+    for fila in geralekuak:
+        if fila["location_type"] == "1":
+            geltoki_izenak[clean_id(fila["stop_id"])] = fila["stop_name"]
+
+    nasa_geltoki = {}
+    for fila in geralekuak:
+        if fila["location_type"] == "0":
+            geltoki_id = clean_id(fila["parent_station"])
+            nasa_geltoki[clean_id(fila["stop_id"])] = (geltoki_id, geltoki_izenak.get(geltoki_id))
+
+    linea_izenak = {}
+    for fila in read_gtfs("routes.txt").to_dict("records"):
+        linea_izenak[clean_id(fila["route_id"])] = fila["route_short_name"]
+
+    geltokiak_bidaika = {}
+    for fila in read_gtfs("stop_times.txt").to_dict("records"):
+        geltoki_id, geltoki_izena = nasa_geltoki[clean_id(fila["stop_id"])]
+        geltokia = {
+            "seq":          int(fila["stop_sequence"]),
+            "station_id":   geltoki_id,
+            "station_name": geltoki_izena,
+            "arrival":      fila["arrival_time"],
+            "arrival_s":    to_seconds(fila["arrival_time"]),
+            "departure_s":  to_seconds(fila["departure_time"]),
+        }
+        geltokiak_bidaika.setdefault(clean_id(fila["trip_id"]), []).append(geltokia)
+
+    docs = []
+    for fila in read_gtfs("trips.txt").to_dict("records"):
+        trip_id = clean_id(fila["trip_id"])
+        route_id = clean_id(fila["route_id"])
+
+        geltokiak = geltokiak_bidaika.get(trip_id, [])
+        geltokiak.sort(key=lambda p: p["seq"])          # ordenatu sekuentziaren arabera
+
+        doc = {
+            "_id":                   trip_id,
+            "route_id":              route_id,
+            "route_short_name":      linea_izenak.get(route_id),
+            "service_id":            clean_id(fila["service_id"]),
+            "headsign":              fila["trip_headsign"],
+            "direction_id":          int(fila["direction_id"]),
+            "shape_id":              clean_id(fila["shape_id"]),
+            "wheelchair_accessible": fila["wheelchair_accessible"] == "1",
+            "start_time_s":          geltokiak[0]["departure_s"],
+            "end_time_s":            geltokiak[-1]["arrival_s"],
+            "num_stops":             len(geltokiak),
+            "stops":                 geltokiak,
         }
         docs.append(doc)
     return docs
 
-#Datu basea 
+#L-> Datubasera transformatutako datuak igotzen ditugu.
 def load(db, izena, docs):
     bilduma = db[izena]
     bilduma.delete_many({})                  
@@ -213,3 +282,5 @@ if __name__ == "__main__":
     load(db, "fares", sortu_tarifak())
     print("----------------------------------------------")
     load(db, "stations", sortu_geltokiak())
+    print("----------------------------------------------")
+    load(db, "trips", sortu_bidaiak())
