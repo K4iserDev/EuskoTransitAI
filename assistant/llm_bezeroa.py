@@ -35,6 +35,19 @@ def chat(mensajes, formato=None, temperature=0):
     return respuesta.message.content   # testua bakarrik
 
 
+def chat_stream(mensajes, temperature=0.3):
+    """chat() bezala, baina erantzuna zatika itzultzen du (streaming)."""
+    zatiak = cliente.chat(
+        model=MODELO,
+        messages=mensajes,
+        think=False,
+        stream=True,
+        options={"temperature": temperature, "num_ctx": 8192},
+    )
+    for zatia in zatiak:
+        yield zatia.message.content
+
+
 if __name__ == "__main__":
     import json
 
