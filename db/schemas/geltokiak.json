@@ -1,0 +1,57 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "description": "Geltokiak, bere nasa, sarbide eta transbordoekin",
+    "required": ["_id", "name", "zone_id", "wheelchair", "location", "quays", "entrances", "transfers"],
+    "properties": {
+      "_id":          { "bsonType": "string" },
+      "name":         { "bsonType": "string" },
+      "address":      { "bsonType": ["string", "null"] },
+      "municipality": { "bsonType": ["string", "null"] },
+      "zone_id":      { "bsonType": "string" },
+      "wheelchair":   { "bsonType": "bool" },
+      "location": {
+        "bsonType": "object",
+        "required": ["type", "coordinates"],
+        "properties": {
+          "type":        { "enum": ["Point"] },
+          "coordinates": { "bsonType": "array", "minItems": 2, "maxItems": 2, "items": { "bsonType": "double" } }
+        }
+      },
+      "quays": {
+        "bsonType": "array",
+        "items": {
+          "bsonType": "object",
+          "required": ["stop_id"],
+          "properties": {
+            "stop_id": { "bsonType": "string" },
+            "level":   { "bsonType": ["int", "null"] }
+          }
+        }
+      },
+      "entrances": {
+        "bsonType": "array",
+        "items": {
+          "bsonType": "object",
+          "required": ["stop_id", "location"],
+          "properties": {
+            "stop_id":  { "bsonType": "string" },
+            "name":     { "bsonType": "string" },
+            "location": { "bsonType": "object" }
+          }
+        }
+      },
+      "transfers": {
+        "bsonType": "array",
+        "items": {
+          "bsonType": "object",
+          "required": ["to_station_id", "min_time_s"],
+          "properties": {
+            "to_station_id": { "bsonType": "string" },
+            "min_time_s":    { "bsonType": "int", "minimum": 0 }
+          }
+        }
+      }
+    }
+  }
+}

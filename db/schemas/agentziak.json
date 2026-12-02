@@ -1,0 +1,15 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "description": "Operadoreak (Euskotren Trena, Tranbia Bilbao, ...)",
+    "required": ["_id", "name"],
+    "properties": {
+      "_id":      { "bsonType": "string", "description": "Operadorearen IDa (EUS_Tren)" },
+      "name":     { "bsonType": "string" },
+      "url":      { "bsonType": "string" },
+      "phone":    { "bsonType": "string" },
+      "email":    { "bsonType": "string" },
+      "fare_url": { "bsonType": "string" }
+    }
+  }
+}

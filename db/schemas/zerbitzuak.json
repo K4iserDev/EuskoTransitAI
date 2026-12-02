@@ -1,0 +1,31 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "description": "Zerbitzuak (egutegiak): zein egunetan dabiltzan bidaiak",
+    "required": ["_id", "days", "start_date", "end_date", "exceptions"],
+    "properties": {
+      "_id": { "bsonType": "string" },
+      "days": {
+        "bsonType": "array",
+        "description": "Asteko egunak",
+        "items": {
+          "enum": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+        }
+      },
+      "start_date": { "bsonType": "date" },
+      "end_date":   { "bsonType": "date" },
+      "exceptions": {
+        "bsonType": "array",
+        "description": "Jaiegunak eta salbuespenak",
+        "items": {
+          "bsonType": "object",
+          "required": ["date", "type"],
+          "properties": {
+            "date": { "bsonType": "date" },
+            "type": { "enum": ["added", "removed"] }
+          }
+        }
+      }
+    }
+  }
+}

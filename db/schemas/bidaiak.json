@@ -1,0 +1,37 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "description": "Bidaiak, bere geltoki eta ordutegiekin",
+    "required": ["_id", "route_id", "service_id", "headsign", "direction_id",
+                 "start_time_s", "end_time_s", "num_stops", "stops"],
+    "properties": {
+      "_id":                   { "bsonType": "string" },
+      "route_id":              { "bsonType": "string", "description": "routes._id-ri erreferentzia" },
+      "route_short_name":      { "bsonType": "string" },
+      "service_id":            { "bsonType": "string", "description": "services._id-ri erreferentzia" },
+      "headsign":              { "bsonType": "string", "description": "Helmuga" },
+      "direction_id":          { "enum": [0, 1] },
+      "shape_id":              { "bsonType": ["string", "null"] },
+      "wheelchair_accessible": { "bsonType": "bool" },
+      "start_time_s":          { "bsonType": "int", "minimum": 0 },
+      "end_time_s":            { "bsonType": "int", "minimum": 0 },
+      "num_stops":             { "bsonType": "int", "minimum": 2 },
+      "stops": {
+        "bsonType": "array",
+        "minItems": 2,
+        "items": {
+          "bsonType": "object",
+          "required": ["seq", "station_id", "station_name", "arrival", "arrival_s", "departure_s"],
+          "properties": {
+            "seq":          { "bsonType": "int", "minimum": 1 },
+            "station_id":   { "bsonType": "string", "description": "stations._id-ri erreferentzia" },
+            "station_name": { "bsonType": "string" },
+            "arrival":      { "bsonType": "string", "pattern": "^[0-9]{2}:[0-9]{2}:[0-9]{2}$" },
+            "arrival_s":    { "bsonType": "int", "minimum": 0 },
+            "departure_s":  { "bsonType": "int", "minimum": 0 }
+          }
+        }
+      }
+    }
+  }
+}

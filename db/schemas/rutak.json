@@ -1,0 +1,16 @@
+
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "description": "Lineak (E1, T1, TG1...)",
+    "required": ["_id", "short_name", "long_name", "type", "agency_id"],
+    "properties": {
+      "_id":        { "bsonType": "string" },
+      "short_name": { "bsonType": "string", "description": "Linearen izen laburra (E1)" },
+      "long_name":  { "bsonType": "string" },
+      "type":       { "enum": ["tren", "tranvia", "funicular"], "description": "Garraio mota" },
+      "color":      { "bsonType": "string", "pattern": "^#[0-9A-F]{6}$" },
+      "agency_id":  { "bsonType": "string", "description": "agencies._id-ri erreferentzia" }
+    }
+  }
+}
