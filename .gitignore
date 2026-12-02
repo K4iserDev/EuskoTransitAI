@@ -1,19 +1,19 @@
-# Secretos
+# Sekretuak
 .env
 
 # Python
 __pycache__/
 *.pyc
 
-# Entornos virtuales
+# Ingurune birtualak
 venv/
 .venv/
 env/
 
-# Logs generados por el programa
+# Programak sortutako logak
 logs/*.jsonl
 
-# Editores y sistema
+# Editoreak eta sistema
 .vscode/
 .idea/
 .DS_Store

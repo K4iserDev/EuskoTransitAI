@@ -1,13 +1,13 @@
 """
-llm_client.py — Cliente para hablar con el modelo de Ollama.
+llm_bezeroa.py — Ollamako ereduarekin hitz egiteko bezeroa.
 
-Responsabilidad:
-    Enviar mensajes al LLM y devolver su respuesta en texto.
+Ardura:
+    LLMari mezuak bidali eta haren erantzuna testu gisa itzuli.
 
-Entrada:  lista de mensajes [{"role": ..., "content": ...}]
-Salida:   str con la respuesta del modelo
+Sarrera:  mezuen zerrenda [{"role": ..., "content": ...}]
+Irteera:  ereduaren erantzuna (str)
 
-Lo usa:   query_generator.py, ui/app.py
+Nork erabiltzen du:   kontsulta_sortzailea.py, ui/aplikazioa.py
 """
 
 import os
@@ -19,26 +19,26 @@ load_dotenv()
 MODELO = os.getenv("LLM_MODEL", "qwen3:8b")
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 
-cliente = Client(host=OLLAMA_URL)   # se crea una vez y se reutiliza
+cliente = Client(host=OLLAMA_URL)   # behin sortzen da eta berrerabiltzen da
 
 
 def chat(mensajes, formato=None, temperature=0):
-    """Envía una lista de mensajes al modelo y devuelve el texto de la respuesta."""
+    """Mezuen zerrenda bat ereduari bidali eta erantzunaren testua itzultzen du."""
     respuesta = cliente.chat(
         model=MODELO,
         messages=mensajes,
-        think=False,        # sin razonamiento visible → más rápido
+        think=False,        # arrazoiketa ikusgairik gabe → azkarrago
         format=formato,
         options={"temperature": temperature}
 
     )
-    return respuesta.message.content   # solo el texto
+    return respuesta.message.content   # testua bakarrik
 
 
 if __name__ == "__main__":
     import json
 
-    # prueba mensajes del sistema
+    # sistema-mezuen proba
     print(chat([
         {"role": "system", "content": (
             "Eres un asistente amable. "
@@ -48,10 +48,10 @@ if __name__ == "__main__":
         {"role": "user", "content": "kaixo, zer moduz?"},
     ]))
 
-    # prueba respuesta en json
+    # JSON erantzunaren proba
     texto = chat([
         {"role": "user", "content": "Devuelve un json con un claves 'ciudad' y 'pais' para Bilbao."}],
         formato="json",
     )
     print(texto)
-    print(json.loads(texto))    # si esto no da error, el JSON es válido.
+    print(json.loads(texto))    # honek errorerik ematen ez badu, JSONa baliozkoa da.

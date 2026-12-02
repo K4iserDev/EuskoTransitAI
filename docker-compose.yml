@@ -1,9 +1,9 @@
 # docker-compose.yml — MongoDB eta LLM ren proiektuaren hasiera.
 
 # Nola erabili:
-#   docker compose up -d      → Asi
-#   docker compose down       → gelditu
-#   docker compose down -v    → Gelditu eta datuak borratu
+#   docker compose up -d      → Hasi
+#   docker compose down       → Gelditu
+#   docker compose down -v    → Gelditu eta datuak ezabatu
 
 services:
   mongo:
@@ -36,7 +36,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-    # GPU NVIDIA (requiere nvidia-container-toolkit instalado):
+    # NVIDIA GPU (nvidia-container-toolkit instalatuta behar da):
     # deploy:
     #   resources:
     #     reservations:

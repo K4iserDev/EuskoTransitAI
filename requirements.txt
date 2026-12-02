@@ -1,12 +1,12 @@
-# Base de datos
+# Datu-basea
 pymongo
 python-dotenv
 
-# Carga de datos (ETL)
+# Datuen karga (ETL)
 pandas
 
 # LLM
 ollama
 
-# Interfaz
+# Interfazea
 streamlit

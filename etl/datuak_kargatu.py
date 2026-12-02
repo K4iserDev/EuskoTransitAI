@@ -8,7 +8,7 @@ bilduma horiek datu-basean kargatzen dira.
 
 from pathlib import Path
 import pandas as pd
-from db.connection import get_db
+from db.konexioa import get_db
 from datetime import datetime
 
 

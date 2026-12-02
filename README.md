@@ -1,37 +1,37 @@
-# Asistente en lenguaje natural para MongoDB — Euskotren
+# MongoDBrako hizkuntza naturaleko laguntzailea — Euskotren
 
-## Pasos
+## Urratsak
 
-1. Clonar el repo:
+1. Biltegia klonatu:
 
    ```bash
    git clone https://github.com/K4iserDev/Proiektua.git
    cd Proiektua
    ```
-2. Crear el `.env` y rellenarlo:
+2. `.env` fitxategia sortu eta bete:
 
    ```bash
    cp .env.example .env
    ```
-3. Levantar MongoDB y Ollama:
+3. MongoDB eta Ollama abiarazi:
 
    ```bash
    docker compose up -d
    ```
-4. Instalar dependencias:
+4. Mendekotasunak instalatu:
 
    ```bash
    python3 -m venv .venv
    source .venv/bin/activate
    pip install -r requirements.txt
    ```
-5. Cargar los datos:
+5. Datuak kargatu:
 
    ```bash
-   python -m etl.load
+   python -m etl.datuak_kargatu
    ```
-6. Lanzar la app:
+6. Aplikazioa abiarazi:
 
    ```bash
-   streamlit run ui/app.py
+   streamlit run ui/aplikazioa.py
    ```
