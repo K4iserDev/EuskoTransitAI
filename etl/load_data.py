@@ -200,8 +200,6 @@ def load(db, izena, docs):
     resultado = bilduma.insert_many(docs)    
     print(f"{izena} bilduman kargatuta: {len(resultado.inserted_ids)} dokumentu")
 
-def sortu_
-
 
 if __name__ == "__main__":
     db = get_db()
