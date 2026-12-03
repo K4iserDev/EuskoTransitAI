@@ -12,6 +12,7 @@ Nork erabiltzen du:   kontsulta_sortzailea.py, ui/aplikazioa.py
 """
 
 import json
+from datetime import datetime
 
 # Erantzun naturalaren hizkuntza. Eredu txikiak euskara txarto idazten du,
 # beraz gaztelania erabiltzen dugu (aldatu hemen nahi izanez gero).
@@ -80,6 +81,10 @@ REGLAS:
 6. Limita los resultados largos con {"$limit": 20}.
 7. "azalpena" es una frase corta en euskera que explica qué hace la operación.
 8. update y delete SIEMPRE con un "iragazkia" concreto; nunca vacío.
+9. "topo", "tren", "tranvía" y "euskotren" significan lo mismo: viajes de la colección trips.
+10. En stops SOLO existen: seq, station_id, station_name, arrival, arrival_s, departure_s (NO existe "departure").
+11. "Próximo", "siguiente" o "ahora" se refieren a la hora actual que viene al principio de la pregunta.
+12. Para ir de una estación A a otra B, el viaje debe pasar por A ANTES que por B (seq menor). Mira el ejemplo.
 """
 
 
@@ -162,6 +167,24 @@ ADIBIDEAK = [
         {"operazioa": "ez_dagokio",
          "azalpena": "Euskotreneko datuei buruzko galderak bakarrik erantzun ditzaket."},
     ),
+    (
+        "[Ahora: lunes 2026-12-07 08:15 = 29700 s]\n¿Cuál es el próximo tren de Amara a Irun?",
+        {"operazioa": "aggregate", "bilduma": "trips",
+         "pipeline": [{"$match": {"$and": [{"stops.station_name": {"$regex": "amara", "$options": "i"}},
+                                           {"stops.station_name": {"$regex": "irun", "$options": "i"}}]}},
+                      {"$addFields": {
+                          "jatorria": {"$arrayElemAt": [{"$filter": {"input": "$stops", "cond": {
+                              "$regexMatch": {"input": "$$this.station_name", "regex": "amara", "options": "i"}}}}, 0]},
+                          "helmuga": {"$arrayElemAt": [{"$filter": {"input": "$stops", "cond": {
+                              "$regexMatch": {"input": "$$this.station_name", "regex": "irun", "options": "i"}}}}, 0]}}},
+                      {"$match": {"$expr": {"$lt": ["$jatorria.seq", "$helmuga.seq"]},
+                                  "jatorria.departure_s": {"$gte": 29700}}},
+                      {"$group": {"_id": {"linea": "$route_short_name", "norantza": "$headsign",
+                                          "irteera": "$jatorria.arrival", "iristea": "$helmuga.arrival"}}},
+                      {"$sort": {"_id.irteera": 1}},
+                      {"$limit": 3}],
+         "azalpena": "Amaratik Irunera doan hurrengo trena bilatu"},
+    ),
 ]
 
 
@@ -174,7 +197,11 @@ def kontsulta_mezuak(galdera):
     for adib_galdera, adib_json in ADIBIDEAK:
         mezuak.append({"role": "user", "content": adib_galdera})
         mezuak.append({"role": "assistant", "content": json.dumps(adib_json, ensure_ascii=False)})
-    mezuak.append({"role": "user", "content": galdera})
+    orain = datetime.now()
+    egunak = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+    segundoak = orain.hour * 3600 + orain.minute * 60
+    testuingurua = f"[Ahora: {egunak[orain.weekday()]} {orain:%Y-%m-%d %H:%M} = {segundoak} s]"
+    mezuak.append({"role": "user", "content": f"{testuingurua}\n{galdera}"})
     return mezuak
 
 
