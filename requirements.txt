@@ -10,3 +10,7 @@ ollama
 
 # Interfazea
 streamlit
+
+#Apia
+fastapi
+uvicorn
