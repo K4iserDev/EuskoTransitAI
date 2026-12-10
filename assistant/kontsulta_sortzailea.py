@@ -53,7 +53,12 @@ def erantzuna_idatzi(deia, emaitzak, modeloa=None):
         "tool_name": deia.tresna,
         "content": json.dumps(emaitzak, ensure_ascii=False, default=str),
     }]
-    return chat(mezuak, temperature=0, modeloa=modeloa)
+    # Tresnak berriro bidaltzen ditugu (ez ditu erabiliko): horrela promptaren hasiera
+    # (skill-a + tresnak) beti berdina da eta Ollamak cachean gordeta dauka → ~8 s azkarrago.
+    mezua = chat_tresnekin(mezuak, TRESNAK, modeloa)
+    if mezua.content:
+        return mezua.content
+    return chat(mezuak, temperature=0, modeloa=modeloa)   # badaezpada: tresnarik gabe
 
 
 if __name__ == "__main__":
