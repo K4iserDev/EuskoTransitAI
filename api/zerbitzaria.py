@@ -18,7 +18,7 @@ Exekutatu proiektuaren erroan:
 
 from contextlib import asynccontextmanager
 from pathlib import Path
-
+from assistant.promptak import kontsulta_mezuak
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -37,7 +37,7 @@ WEB = Path(__file__).resolve().parent.parent / "web"
 async def bizitza(app):
     try:
         print("⏳ Eredua berotzen...")
-        chat([{"role": "user", "content": "kaixo"}])
+        chat(kontsulta_mezuak("kaixo"), formato="json")    
         print("✅ Eredua prest")
     except Exception as e:
         print(f"⚠️  Ezin izan da eredua berotu: {e}")

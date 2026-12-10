@@ -30,9 +30,11 @@ def chat(mensajes, formato=None, temperature=0):
         keep_alive="60m",
         think=False,        # arrazoiketa ikusgairik gabe → azkarrago
         format=formato,
-        options={"temperature": temperature}
+        options={"temperature": temperature,"num_ctx": 8192}
 
     )
+    print("prompt:", respuesta.prompt_eval_count, "tokens,", respuesta.prompt_eval_duration / 1e9, "s",
+      "| salida:", respuesta.eval_count, "tokens,", respuesta.eval_duration / 1e9, "s")
     return respuesta.message.content   # testua bakarrik
 
 
