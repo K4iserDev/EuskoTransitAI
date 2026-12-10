@@ -5,7 +5,7 @@
     "required": ["_id", "price", "currency", "agency_id", "origin_zone", "destination_zone"],
     "properties": {
       "_id":              { "bsonType": "string" },
-      "price":            { "bsonType": "double", "minimum": 0, "description": "Prezioa eurotan" },
+      "price":            { "bsonType": ["double", "int"], "minimum": 0, "description": "Prezioa eurotan" },
       "currency":         { "enum": ["EUR"] },
       "agency_id":        { "bsonType": "string", "description": "agencies._id-ri erreferentzia" },
       "origin_zone":      { "bsonType": "string" },

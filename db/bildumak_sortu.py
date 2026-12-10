@@ -45,8 +45,10 @@ def sortu_indizeak(db):
 
     db.stations.create_index([("location", GEOSPHERE)])        # 2dsphere: hurbiltasun-kontsultak
     db.stations.create_index("name")
+    db.stations.create_index("municipality")
 
     db.fares.create_index([("origin_zone", ASCENDING), ("destination_zone", ASCENDING)])
+    db.trips.create_index("route_short_name")                  # LLMak gehien erabiltzen duena ("E1", "T1"...)
 
     print("✔ indizeak sortuta")
 

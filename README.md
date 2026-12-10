@@ -18,6 +18,13 @@
    ```bash
    docker compose up -d
    ```
+   Ollama ordenagailuan instalatuta baduzu (11434 portua hartuta), abiarazi MongoDB bakarrik
+   eta deskargatu eredua:
+   ```bash
+   docker compose up -d mongo
+   ollama pull qwen3:8b
+   ```
+   ```
 4. Mendekotasunak instalatu:
 
    ```bash
@@ -25,9 +32,10 @@
    source .venv/bin/activate
    pip install -r requirements.txt
    ```
-5. Datuak kargatu:
+5. Datu-basea prestatu (baliozkotzaileak eta indizeak) eta datuak kargatu:
 
    ```bash
+   python -m db.bildumak_sortu
    python -m etl.datuak_kargatu
    ```
 6. Aplikazioa abiarazi eta ireki http://localhost:8000:
