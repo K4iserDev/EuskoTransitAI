@@ -48,7 +48,7 @@ def galdetu(galdera):
     except Exception as e:
         erregistratu(galdera, errorea=str(e))
         return {"mota": "errorea", "mezua": f"LLM errorea: {e}"}
-    llm_ms = round((time.time() - hasiera) * 1000)
+    llm_tresna_ms = round((time.time() - hasiera) * 1000)        # 1. deia: tresna aukeratu
 
     # 2) Tresnarik ez: Euskotreni buruzkoa ez da (ereduak testuz erantzun du)
     if deia.eragiketa is None:
@@ -85,8 +85,9 @@ def galdetu(galdera):
 
     # 6) Tresnaren emaitza LLMari itzuli: erantzuna idazten du datu errealekin bakarrik
     emaitzak = _json_seguru(emaitza["emaitzak"])
+    hasiera2 = time.time()
     erantzuna = erantzuna_idatzi(deia, emaitzak)
-
+    llm_erantzuna_ms = round((time.time() - hasiera2) * 1000)    # 2. deia: erantzuna idatzi
     return {
         "mota": "erantzuna",
         "erantzuna": erantzuna,
@@ -94,9 +95,11 @@ def galdetu(galdera):
         "emaitzak": emaitzak,
         "kopurua": emaitza["kopurua"],
         "denbora_ms": emaitza["denbora_ms"],     # MongoDBren denbora
-        "llm_ms": llm_ms,                        # tresna aukeratzeko LLMaren denbora
+        "llm_ms": llm_tresna_ms + llm_erantzuna_ms,     # LLMaren denbora osoa (bi deiak)
+        "llm_tresna_ms": llm_tresna_ms,                  # 1. deia: tresna aukeratu
+        "llm_erantzuna_ms": llm_erantzuna_ms,            # 2. deia: erantzuna idatzi                       # tresna aukeratzeko LLMaren denbora,                        # tresna aukeratzeko LLMaren denbora
         "tresna": deia.tresna,
-        "mapa": mapako_datuak(eragiketa, emaitzak),     # ← NUEVO: None si no hay estaciones
+        "mapa": mapako_datuak(eragiketa, emaitzak),     # geltokirik ez badago → None
 
     }
 

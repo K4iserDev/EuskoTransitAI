@@ -17,7 +17,7 @@ ERAGIKETAK = {"aggregate", "insert", "update", "delete", "ez_dagokio"}
 
 # aggregate-n baimendutako faseak
 FASEAK = {"$match", "$project", "$group", "$sort", "$limit", "$skip", "$unwind",
-          "$count", "$lookup", "$addFields", "$set", "$geoNear", "$sortByCount"}
+          "$count", "$lookup", "$addFields", "$set", "$replaceRoot","$replaceWith","$geoNear", "$sortByCount"}
 
 # update-n baimendutako operadoreak
 ALDAKETAK = {"$set", "$unset", "$inc", "$push", "$pull"}

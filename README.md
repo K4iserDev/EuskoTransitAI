@@ -5,8 +5,8 @@
 1. Biltegia klonatu:
 
    ```bash
-   git clone https://github.com/K4iserDev/Proiektua.git
-   cd Proiektua
+   git clone https://github.com/K4iserDev/EuskoTransitAI.git
+   cd EuskoTransitAI
    ```
 2. `.env` fitxategia sortu eta bete:
 
@@ -24,7 +24,7 @@
    docker compose up -d mongo
    ollama pull qwen3:8b
    ```
-   ```
+
 4. Mendekotasunak instalatu:
 
    ```bash
