@@ -9,7 +9,7 @@ Ardura:
 Sarrera:  galdera, eragiketa eta emaitza (edo errorea)
 Irteera:  ezer ez (fitxategian idazten du)
 
-Nork erabiltzen du:   ui/aplikazioa.py
+Nork erabiltzen du:   laguntzailea.py
 """
 
 import json

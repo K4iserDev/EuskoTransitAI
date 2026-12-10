@@ -30,8 +30,13 @@
    ```bash
    python -m etl.datuak_kargatu
    ```
-6. Aplikazioa abiarazi:
+6. Aplikazioa abiarazi eta ireki http://localhost:8000:
 
    ```bash
-   streamlit run ui/aplikazioa.py
+   uvicorn api.zerbitzaria:app
+   ```
+7. (Aukerakoa) Ereduak konparatu:
+
+   ```bash
+   python -m probak.ereduak_konparatu qwen3:8b qwen3:4b
    ```

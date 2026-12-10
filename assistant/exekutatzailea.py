@@ -9,7 +9,7 @@ Ardura:
 Sarrera:  dict (balidatzailea.balidatu()-k onartutako eragiketa)
 Irteera:  dict {"emaitzak": list, "kopurua": int, "denbora_ms": int}
 
-Nork erabiltzen du:   ui/aplikazioa.py
+Nork erabiltzen du:   laguntzailea.py
 """
 
 import json

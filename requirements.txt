@@ -8,9 +8,6 @@ pandas
 # LLM
 ollama
 
-# Interfazea
-streamlit
-
-#Apia
+# APIa eta weba
 fastapi
 uvicorn

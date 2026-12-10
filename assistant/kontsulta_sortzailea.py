@@ -1,47 +1,72 @@
 """
-kontsulta_sortzailea.py — Hizkuntza naturaleko galdera MongoDB eragiketa bihurtzen du.
+kontsulta_sortzailea.py — Galdera LLMari bidali, tresnekin (tool calling).
 
 Ardura:
-    Galdera jaso, LLMari mezuak bidali (promptak + llm_bezeroa) eta
-    erantzuneko JSONa hiztegi bihurtu.
+    Galdera + skill-a + tresnak LLMari bidali. LLMak erabakitzen du:
+      - tresna bat deitu (kontsultatu / aldatu / ezabatu) → eragiketa bat itzultzen dugu
+      - tresnarik ez (Euskotreni buruzkoa ez bada) → testua itzultzen dugu
 
 Sarrera:  erabiltzailearen galdera (str)
-Irteera:  dict {"operazioa", "bilduma", "pipeline" | "iragazkia" | ..., "azalpena"}
+Irteera:  Deia(eragiketa, testua, mezuak)
+            eragiketa: dict {"operazioa", "bilduma", ...} edo None
+            testua:    ereduaren testua, tresnarik erabili ez badu
+            mezuak:    elkarrizketa osoa (tresnaren emaitza gero gehitzeko)
 
-Nork erabiltzen du:   ui/aplikazioa.py
+Nork erabiltzen du:   laguntzailea.py
 """
 
 import json
-from assistant.llm_bezeroa import chat
+from collections import namedtuple
+
+from assistant.llm_bezeroa import chat, chat_tresnekin
 from assistant.promptak import kontsulta_mezuak
+from assistant.tresnak import TRESNAK, eragiketa_bihurtu
+
+Deia = namedtuple("Deia", ["eragiketa", "testua", "mezuak", "tresna"])
 
 
-def sortu_kontsulta(galdera, saiakerak=2):
-    """Galdera bat LLMari bidali eta eragiketa itzultzen du (dict)."""
+def sortu_kontsulta(galdera, modeloa=None):
+    """Galdera LLMari bidali tresnekin. Ereduak tresna bat deitu badu, eragiketa itzultzen du."""
     mezuak = kontsulta_mezuak(galdera)
+    mezua = chat_tresnekin(mezuak, TRESNAK, modeloa)
 
-    for saiakera in range(saiakerak):
-        erantzuna = chat(mezuak, formato="json", temperature=0)
-        try:
-            return json.loads(erantzuna)
-        except json.JSONDecodeError as e:
-            # JSON txarra: errorea LLMari esan eta berriro saiatu
-            mezuak = mezuak + [
-                {"role": "assistant", "content": erantzuna},
-                {"role": "user", "content": f"Ese JSON no es válido ({e}). Devuelve solo el JSON corregido."},
-            ]
+    if not mezua.tool_calls:
+        return Deia(None, mezua.content, mezuak, None)
 
-    raise ValueError("LLMak ez du JSON baliozkorik itzuli.")
+    deia = mezua.tool_calls[0]            # tresna bakarra galdera bakoitzeko
+    izena = deia.function.name
+    eragiketa = eragiketa_bihurtu(izena, deia.function.arguments)
+
+    # ereduaren mezua (tresna-deiarekin) elkarrizketan gorde, gero emaitza gehitzeko
+    mezuak = mezuak + [{
+        "role": "assistant",
+        "content": mezua.content or "",
+        "tool_calls": [{"function": {"name": izena, "arguments": deia.function.arguments}}],
+    }]
+    return Deia(eragiketa, None, mezuak, izena)
+
+
+def erantzuna_idatzi(deia, emaitzak, modeloa=None):
+    """Tresnaren emaitza LLMari itzuli, eta honek erantzuna idazten du datu horiekin bakarrik."""
+    mezuak = deia.mezuak + [{
+        "role": "tool",
+        "tool_name": deia.tresna,
+        "content": json.dumps(emaitzak, ensure_ascii=False, default=str),
+    }]
+    return chat(mezuak, temperature=0, modeloa=modeloa)
 
 
 if __name__ == "__main__":
     probak = [
-        "¿Qué trenes pasan por Zarautz?",
         "Zenbat geltoki daude Donostian?",
         "¿Cuánto cuesta ir de la zona 2 a la 3?",
         "Borra la tarifa de la zona 2 a la 41",
         "¿Quién ganó el último mundial?",
     ]
     for galdera in probak:
+        deia = sortu_kontsulta(galdera)
         print(f"\n❓ {galdera}")
-        print(json.dumps(sortu_kontsulta(galdera), ensure_ascii=False, indent=2))
+        if deia.eragiketa:
+            print(f"🔧 {deia.tresna}:", json.dumps(deia.eragiketa, ensure_ascii=False))
+        else:
+            print("💬", deia.testua)

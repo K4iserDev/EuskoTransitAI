@@ -9,7 +9,7 @@ Ardura:
 Sarrera:  dict (kontsulta_sortzailea.sortu_kontsulta()-ren emaitza)
 Irteera:  dict bera, zuzena bada. Bestela BalidazioErrorea jaurtitzen du.
 
-Nork erabiltzen du:   ui/aplikazioa.py
+Nork erabiltzen du:   laguntzailea.py
 """
 
 BILDUMAK = {"agencies", "routes", "stations", "trips", "services", "fares"}

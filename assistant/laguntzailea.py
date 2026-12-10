@@ -2,8 +2,9 @@
 laguntzailea.py — Laguntzailearen fluxu osoa, interfazerik gabe (Python hutsa).
 
 Ardura:
-    Galdera bat jaso eta urrats guztiak egin: kontsulta sortu (LLM) → balidatu →
-    exekutatu edo baieztapena eskatu → erantzuna idatzi (LLM) → erregistratu.
+    Galdera bat jaso eta urrats guztiak egin: LLMak tresna bat deitzen du (tool calling) →
+    balidatu → exekutatu edo baieztapena eskatu → emaitza LLMari itzuli eta honek
+    erantzuna idazten du → erregistratu.
     Emaitza beti dict bat da, "mota" gakoarekin, webak zer marraztu jakin dezan.
 
 Funtzioak:
@@ -20,11 +21,9 @@ import uuid
 
 from bson import json_util
 
-from assistant.kontsulta_sortzailea import sortu_kontsulta
+from assistant.kontsulta_sortzailea import sortu_kontsulta, erantzuna_idatzi
 from assistant.balidatzailea import balidatu, aldaketa_da, BalidazioErrorea
 from assistant.exekutatzailea import aurreikusi, exekutatu, ExekuzioErrorea
-from assistant.promptak import erantzun_mezuak
-from assistant.llm_bezeroa import chat
 from assistant.erregistroa import erregistratu
 
 
@@ -41,21 +40,29 @@ def _json_seguru(objektua):
 def galdetu(galdera):
     """Galdera bat prozesatu eta webak marrazteko dict bat itzultzen du."""
 
-    # 1) Kontsulta sortu (LLM) eta balidatu
+    # 1) LLMari galdetu tresnekin (tool calling)
     hasiera = time.time()
     try:
-        eragiketa = balidatu(sortu_kontsulta(galdera))
-    except (BalidazioErrorea, ValueError) as e:
+        deia = sortu_kontsulta(galdera)
+    except Exception as e:
         erregistratu(galdera, errorea=str(e))
-        return {"mota": "errorea", "mezua": str(e)}
+        return {"mota": "errorea", "mezua": f"LLM errorea: {e}"}
     llm_ms = round((time.time() - hasiera) * 1000)
 
-    # 2) Euskotreni buruzkoa ez bada
-    if eragiketa["operazioa"] == "ez_dagokio":
+    # 2) Tresnarik ez: Euskotreni buruzkoa ez da (ereduak testuz erantzun du)
+    if deia.eragiketa is None:
+        eragiketa = {"operazioa": "ez_dagokio", "azalpena": deia.testua}
         erregistratu(galdera, eragiketa)
-        return {"mota": "ez_dagokio", "mezua": eragiketa.get("azalpena", "")}
+        return {"mota": "ez_dagokio", "mezua": deia.testua}
 
-    # 3) Aldaketa bada: ez exekutatu, baieztapena eskatu
+    # 3) Tresnaren argumentuak balidatu
+    try:
+        eragiketa = balidatu(deia.eragiketa)
+    except BalidazioErrorea as e:
+        erregistratu(galdera, deia.eragiketa, errorea=str(e))
+        return {"mota": "errorea", "mezua": str(e), "eragiketa": _json_seguru(deia.eragiketa)}
+
+    # 4) Aldaketa bada: ez exekutatu, baieztapena eskatu
     if aldaketa_da(eragiketa):
         id_ = uuid.uuid4().hex
         ZAIN[id_] = (galdera, eragiketa)
@@ -66,7 +73,7 @@ def galdetu(galdera):
             "eragiketa": _json_seguru(eragiketa),
         }
 
-    # 4) Kontsulta: exekutatu
+    # 5) Kontsulta: exekutatu
     try:
         emaitza = exekutatu(eragiketa)
     except ExekuzioErrorea as e:
@@ -75,9 +82,9 @@ def galdetu(galdera):
 
     erregistratu(galdera, eragiketa, emaitza)
 
-    # 5) Erantzuna hizkuntza naturalean, datu errealekin (LLM)
+    # 6) Tresnaren emaitza LLMari itzuli: erantzuna idazten du datu errealekin bakarrik
     emaitzak = _json_seguru(emaitza["emaitzak"])
-    erantzuna = chat(erantzun_mezuak(galdera, emaitzak), temperature=0.3)
+    erantzuna = erantzuna_idatzi(deia, emaitzak)
 
     return {
         "mota": "erantzuna",
@@ -86,7 +93,8 @@ def galdetu(galdera):
         "emaitzak": emaitzak,
         "kopurua": emaitza["kopurua"],
         "denbora_ms": emaitza["denbora_ms"],     # MongoDBren denbora
-        "llm_ms": llm_ms,                        # kontsulta sortzeko LLMaren denbora
+        "llm_ms": llm_ms,                        # tresna aukeratzeko LLMaren denbora
+        "tresna": deia.tresna,
     }
 
 
