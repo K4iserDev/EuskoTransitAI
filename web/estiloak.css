@@ -1,0 +1,130 @@
+/* =========================================================
+   EuskoTransitAI — estiloak
+   Koloreak eta neurriak aldagaietan (--...): hemen aldatu, eta orri osoan aldatzen da.
+   ========================================================= */
+
+:root {
+  --azentua: #0F766E;          /* kolore nagusia (botoiak, erabiltzailearen mezuak) */
+  --azentua-iluna: #115E59;
+  --iluna: #16181D;            /* alboko barra */
+  --iluna-2: #23262D;          /* alboko barrako txartelak */
+  --hondoa: #F6F6F3;           /* orriaren hondoa */
+  --txuria: #FFFFFF;
+  --ertza: #E4E4DF;
+  --testua: #16181D;
+  --testu-arina: #5B606B;
+  --abisua: #FFFBEB;           /* baieztapen-txartelaren hondoa */
+  --abisu-ertza: #F3D48A;
+  --erradioa: 12px;
+  --letra: Inter, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--letra);
+  color: var(--testua);
+  background: var(--hondoa);
+}
+
+/* ----- Diseinua: alboko barra + eduki nagusia ----- */
+.orria {
+  display: flex;
+  min-height: 100vh;
+}
+
+.albokoa {
+  width: 320px;
+  flex-shrink: 0;
+  background: var(--iluna);
+  color: #E8E9EC;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.nagusia {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ----- Alboko barra ----- */
+.logoa { display: flex; align-items: center; gap: 12px; }
+.logoa__ikonoa {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--azentua); color: var(--txuria);
+  display: flex; align-items: center; justify-content: center; font-weight: 700;
+}
+.logoa__izena { font-size: 18px; font-weight: 700; }
+.logoa__azpia { font-size: 12px; color: #A3A7B0; }
+
+.atala { display: flex; flex-direction: column; gap: 8px; }
+.atala__izenburua {
+  margin: 0; font-size: 11px; font-weight: 600;
+  letter-spacing: .08em; text-transform: uppercase; color: #A3A7B0;
+}
+
+/* TODO: .egoera, .bildumak (2 zutabeko grid-a), .bilduma (txartela), .adibidea */
+
+/* ----- Goiburua ----- */
+.goiburua {
+  padding: 24px 40px;
+  background: var(--txuria);
+  border-bottom: 1px solid var(--ertza);
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+}
+.goiburua h1 { margin: 0; font-size: 22px; }
+.goiburua p { margin: 4px 0 0; color: var(--testu-arina); font-size: 14px; }
+.etiketa { font-size: 12px; color: var(--testu-arina); background: #F1F1EC; border-radius: 999px; padding: 6px 12px; }
+
+/* ----- Txata ----- */
+.txata {
+  flex: 1;
+  padding: 32px 40px;
+  display: flex; flex-direction: column; gap: 20px;
+  max-width: 920px; width: 100%;
+  overflow-y: auto;
+}
+
+/* TODO: mezu motak
+   .mezua--erabiltzailea  (eskuinean, azentu-kolorea)
+   .mezua--laguntzailea   (ezkerrean, txuria)
+   .mezua--baieztapena    (horia, botoiekin)
+   .mezua--errorea        (gorria)
+   .pipeline              (kodea, letra monospace)
+   .kargatzen             (LLMa pentsatzen ari den bitartean) */
+
+/* ----- Formularioa ----- */
+.formularioa {
+  margin: 0 40px 28px; max-width: 840px;
+  display: flex; gap: 8px;
+  background: var(--txuria); border: 1px solid #D9D9D2; border-radius: 14px; padding: 8px;
+}
+.formularioa input {
+  flex: 1; min-width: 0; border: 0; outline: none;
+  font: inherit; font-size: 15px; padding: 10px 12px; background: transparent;
+}
+
+/* ----- Botoiak ----- */
+.botoia {
+  border: 0; border-radius: 10px; padding: 10px 18px; min-height: 44px;
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+.botoia--nagusia { background: var(--azentua); color: var(--txuria); }
+.botoia--nagusia:hover { background: var(--azentua-iluna); }
+.botoia--iluna { background: var(--iluna-2); color: #E8E9EC; margin-top: auto; }
+.botoia:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Pantaila-irakurgailuentzat bakarrik (ikusezina) */
+.ezkutuan { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ----- Mugikorra ----- */
+@media (max-width: 800px) {
+  .orria { flex-direction: column; }
+  .albokoa { width: 100%; }
+}

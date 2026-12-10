@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="eu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EuskoTransitAI</title>
+  <link rel="stylesheet" href="estiloak.css">
+</head>
+<body>
+  <div class="orria">
+
+    <!-- ===== ALBOKO BARRA ===== -->
+    <aside class="albokoa">
+      <div class="logoa">
+        <div class="logoa__ikonoa">ET</div>
+        <div>
+          <div class="logoa__izena">EuskoTransitAI</div>
+          <div class="logoa__azpia">MongoDBrako laguntzailea</div>
+        </div>
+      </div>
+
+      <section class="atala">
+        <h2 class="atala__izenburua">Egoera</h2>
+        <!-- app.js-k betetzen du /api/egoera-tik -->
+        <div id="egoera" class="egoera">Kargatzen...</div>
+      </section>
+
+      <section class="atala">
+        <h2 class="atala__izenburua">Bildumak</h2>
+        <!-- app.js-k betetzen du: txartel bat bilduma bakoitzeko -->
+        <div id="bildumak" class="bildumak"></div>
+      </section>
+
+      <section class="atala">
+        <h2 class="atala__izenburua">Galdera adibideak</h2>
+        <!-- data-galdera: klik egitean galdera hori bidaltzen da -->
+        <button class="adibidea" data-galdera="¿Cuántos trenes salen hoy de Errenteria?">¿Cuántos trenes salen hoy de Errenteria?</button>
+        <button class="adibidea" data-galdera="¿Cuánto cuesta un billete de la zona 42 a la 41?">¿Cuánto cuesta un billete de la zona 42 a la 41?</button>
+        <button class="adibidea" data-galdera="Zenbat geltoki daude Donostian?">Zenbat geltoki daude Donostian?</button>
+      </section>
+
+      <button id="garbitu" class="botoia botoia--iluna">Elkarrizketa garbitu</button>
+    </aside>
+
+    <!-- ===== EDUKI NAGUSIA ===== -->
+    <main class="nagusia">
+      <header class="goiburua">
+        <div>
+          <h1>Galdetu Euskotreni buruz</h1>
+          <p>Ordutegiak, geltokiak, lineak eta tarifak — datu errealekin.</p>
+        </div>
+        <span class="etiketa">GTFS · 2026/12/01 – 12/30</span>
+      </header>
+
+      <!-- Txat-mezuak hemen gehitzen dira (app.js) -->
+      <div id="txata" class="txata"></div>
+
+      <form id="formularioa" class="formularioa">
+        <label for="galdera" class="ezkutuan">Galdera</label>
+        <input id="galdera" type="text" autocomplete="off"
+               placeholder="Idatzi zure galdera... (adib. ¿Qué líneas pasan por Amara?)">
+        <button type="submit" class="botoia botoia--nagusia" aria-label="Bidali">Bidali</button>
+      </form>
+    </main>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
