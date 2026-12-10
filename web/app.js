@@ -100,12 +100,45 @@ function eragiketaBlokea(eragiketa, xehetasuna) {
   return details;
 }
 
+// ----- Mapa (Leaflet): erantzunean geltokiak badaude -----
+function marraztuMapa(mezua, mapa) {
+  const div = sortu("div", "mapa");
+  mezua.append(div);
+
+  const m = L.map(div, { scrollWheelZoom: false });           // gurpilarekin ez zoom (txatean scroll egiteko)
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "&copy; OpenStreetMap",
+  }).addTo(m);
+
+  const mugak = [];
+  for (const p of mapa.puntuak) {
+    const testua = p.distantzia_m != null
+      ? `${p.izena} · ${(p.distantzia_m / 1000).toFixed(2)} km`
+      : p.izena;
+    L.circleMarker([p.lat, p.lon], { radius: 8, color: "#fff", weight: 2, fillColor: "#0F766E", fillOpacity: 1 })
+      .addTo(m)
+      .bindPopup(sortu("span", "", testua));                    // textContent → segurua
+    mugak.push([p.lat, p.lon]);
+  }
+
+  // $geoNear bada: zentroa eta erradioaren zirkulua
+  if (mapa.zentroa && mapa.erradioa_m) {
+    L.circleMarker(mapa.zentroa, { radius: 9, color: "#fff", weight: 3, fillColor: "#16181D", fillOpacity: 1 }).addTo(m);
+    const zirkulua = L.circle(mapa.zentroa, { radius: mapa.erradioa_m, color: "#0F766E", weight: 2, dashArray: "6 6", fillOpacity: 0.08 }).addTo(m);
+    mugak.push(...[zirkulua.getBounds().getSouthWest(), zirkulua.getBounds().getNorthEast()]);
+  }
+
+  if (mugak.length === 1) m.setView(mugak[0], 15);
+  else m.fitBounds(mugak, { padding: [30, 30] });               // puntu guztiak ikusteko zoom
+}
 
 // ----- 6. Erantzun motak marraztu -----
 function marraztuErantzuna(d) {
   const mezua = gehituLaguntzailea(d.erantzuna);
   const segundoak = (d.llm_ms / 1000).toFixed(1);
   mezua.append(eragiketaBlokea(d.eragiketa, `${d.kopurua} emaitza · ${d.denbora_ms} ms · LLM ${segundoak} s`));
+  if (d.mapa) marraztuMapa(mezua, d.mapa);                     // ← NUEVO
 }
 
 function marraztuBaieztapena(d) {

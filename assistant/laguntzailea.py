@@ -25,6 +25,7 @@ from assistant.kontsulta_sortzailea import sortu_kontsulta, erantzuna_idatzi
 from assistant.balidatzailea import balidatu, aldaketa_da, BalidazioErrorea
 from assistant.exekutatzailea import aurreikusi, exekutatu, ExekuzioErrorea
 from assistant.erregistroa import erregistratu
+from assistant.mapa import mapako_datuak
 
 
 # Baieztapenaren zain dauden aldaketak: {id: (galdera, eragiketa)}
@@ -95,6 +96,8 @@ def galdetu(galdera):
         "denbora_ms": emaitza["denbora_ms"],     # MongoDBren denbora
         "llm_ms": llm_ms,                        # tresna aukeratzeko LLMaren denbora
         "tresna": deia.tresna,
+        "mapa": mapako_datuak(eragiketa, emaitzak),     # ← NUEVO: None si no hay estaciones
+
     }
 
 

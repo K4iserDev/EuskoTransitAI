@@ -180,3 +180,11 @@ body {
   .albokoa { width: 100%; }
   .orria { height: auto; overflow: visible; }
 }   
+
+.mapa {
+  height: 340px;
+  margin-top: 12px;
+  border: 1px solid var(--ertza);
+  border-radius: 10px;
+  white-space: normal;
+}
