@@ -27,6 +27,7 @@ def chat(mensajes, formato=None, temperature=0):
     respuesta = cliente.chat(
         model=MODELO,
         messages=mensajes,
+        keep_alive="60m",
         think=False,        # arrazoiketa ikusgairik gabe → azkarrago
         format=formato,
         options={"temperature": temperature}
@@ -40,6 +41,7 @@ def chat_stream(mensajes, temperature=0.3):
     zatiak = cliente.chat(
         model=MODELO,
         messages=mensajes,
+        keep_alive="60m",
         think=False,
         stream=True,
         options={"temperature": temperature, "num_ctx": 8192},
