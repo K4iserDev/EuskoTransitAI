@@ -81,10 +81,17 @@ REGLAS:
 6. Limita los resultados largos con {"$limit": 20}.
 7. "azalpena" es una frase corta en euskera que explica qué hace la operación.
 8. update y delete SIEMPRE con un "iragazkia" concreto; nunca vacío.
-9. "topo", "tren", "tranvía" y "euskotren" significan lo mismo: viajes de la colección trips.
-10. En stops SOLO existen: seq, station_id, station_name, arrival, arrival_s, departure_s (NO existe "departure").
-11. "Próximo", "siguiente" o "ahora" se refieren a la hora actual que viene al principio de la pregunta.
-12. Para ir de una estación A a otra B, el viaje debe pasar por A ANTES que por B (seq menor). Mira el ejemplo.
+9. "stops.0" es SOLO la primera parada del viaje. Para "pasa por" o "sale de" una estación
+   usa {"stops": {"$elemMatch": {"station_name": {...}}}}.
+10. Para contar trenes usa "$count" directamente, sin "$group" antes.
+11. Para una estación concreta ancla el regex: "^errenteria$" (si no, coincide con
+    "Fanderia-Errenteria" y "Galtzaraborda-Errenteria").
+12. "Hoy" o un día concreto: haz $lookup con "services" y filtra por el día de la semana,
+    start_date/end_date y que no haya una excepción "removed" ese día. Usa la fecha de [Ahora: ...].
+13. "topo", "tren", "tranvía" y "euskotren" significan lo mismo: viajes de la colección trips.
+14. En stops SOLO existen: seq, station_id, station_name, arrival, arrival_s, departure_s (NO existe "departure").
+15. "Próximo", "siguiente" o "ahora" se refieren a la hora actual que viene al principio de la pregunta.
+16. Para ir de una estación A a otra B, el viaje debe pasar por A ANTES que por B (seq menor). Mira el ejemplo.
 """
 
 
@@ -185,6 +192,23 @@ ADIBIDEAK = [
                       {"$limit": 3}],
          "azalpena": "Amaratik Irunera doan hurrengo trena bilatu"},
     ),
+        (
+        "[Ahora: jueves 2026-12-10 11:14 = 40440 s]\n¿Cuántos trenes pasan hoy por Errenteria?",
+        {"operazioa": "aggregate", "bilduma": "trips",
+         "pipeline": [
+             {"$match": {"stops": {"$elemMatch": {
+                 "station_name": {"$regex": "^errenteria$", "$options": "i"}}}}},
+             {"$lookup": {"from": "services", "localField": "service_id",
+                          "foreignField": "_id", "as": "service"}},
+             {"$match": {
+                 "service.days": "thursday",
+                 "service.start_date": {"$lte": {"$date": "2026-12-10T00:00:00Z"}},
+                 "service.end_date": {"$gte": {"$date": "2026-12-10T00:00:00Z"}},
+                 "service.exceptions": {"$not": {"$elemMatch": {
+                     "date": {"$date": "2026-12-10T00:00:00Z"}, "type": "removed"}}}}},
+             {"$count": "kopurua"}],
+         "azalpena": "Gaur Errenteriatik pasatzen diren trenak zenbatu"},
+    )
 ]
 
 
