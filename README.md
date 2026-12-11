@@ -43,8 +43,8 @@
    ```bash
    uvicorn api.zerbitzaria:app
    ```
-7. (Aukerakoa) Ereduak konparatu:
+7. Agregazioen egiaztapena exekutatu (15 galdera, emaitza `docs/egiaztapena_emaitzak.md`-n):
 
    ```bash
-   python -m probak.ereduak_konparatu qwen3:8b qwen3:4b
+   python -m probak.egiaztapena
    ```
