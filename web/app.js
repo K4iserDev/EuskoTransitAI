@@ -155,6 +155,8 @@ function marraztuBaieztapena(d) {
   botoiak.append(bai, ez);
   txartela.append(botoiak);
   beheraJoan();
+  const llm = d.cache ? "⚡ cache" : `LLM ${(d.llm_ms / 1000).toFixed(1)} s`;
+  mezua.append(eragiketaBlokea(d.eragiketa, `${d.kopurua} emaitza · ${d.denbora_ms} ms · ${llm}`));
 }
 
 

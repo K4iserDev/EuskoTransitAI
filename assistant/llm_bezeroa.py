@@ -36,7 +36,7 @@ def chat(mensajes, formato=None, temperature=0, modeloa=None):
         keep_alive="60m",
         think=False,        # arrazoiketa ikusgairik gabe → azkarrago
         format=formato,
-        options={"temperature": temperature, "num_ctx": 8192},
+        options={"temperature": temperature, "num_ctx": 10240},
     )
     _neurtu(respuesta)
     return respuesta.message.content   # testua bakarrik
@@ -54,7 +54,7 @@ def chat_tresnekin(mensajes, tresnak, modeloa=None):
         tools=tresnak,
         keep_alive="60m",
         think=False,
-        options={"temperature": 0, "num_ctx": 8192},
+        options={"temperature": 0, "num_ctx": 10240},
     )
     _neurtu(respuesta)
     return respuesta.message

@@ -91,42 +91,42 @@ fares — precios entre zonas (122)
 **¿Cuántos viajes tiene la línea E1?**
 
 ```
-kontsultatu({"bilduma": "trips", "pipeline": [{"$match": {"route_short_name": "E1"}}, {"$count": "kopurua"}], "azalpena": "E1 linearen bidaiak zenbatu"})
+kontsultatu({"bilduma": "trips", "pipeline": [{"$match": {"route_short_name": "E1"}}, {"$count": "kopurua"}]})
 ```
 
 **Zein linea pasatzen dira Amaratik?**
 
 ```
-kontsultatu({"bilduma": "trips", "pipeline": [{"$match": {"stops.station_name": {"$regex": "amara", "$options": "i"}}}, {"$group": {"_id": "$route_short_name"}}, {"$sort": {"_id": 1}}], "azalpena": "Amaratik pasatzen diren lineak zerrendatu"})
+kontsultatu({"bilduma": "trips", "pipeline": [{"$match": {"stops.station_name": {"$regex": "amara", "$options": "i"}}}, {"$group": {"_id": "$route_short_name"}}, {"$sort": {"_id": 1}}]})
 ```
 
 **¿A qué hora sale el primer tren de Bermeo?**
 
 ```
-kontsultatu({"bilduma": "trips", "pipeline": [{"$match": {"stops.0.station_name": {"$regex": "bermeo", "$options": "i"}}}, {"$sort": {"start_time_s": 1}}, {"$limit": 1}, {"$project": {"_id": 0, "linea": "$route_short_name", "helmuga": "$headsign", "irteera": {"$arrayElemAt": ["$stops.arrival", 0]}}}], "azalpena": "Bermeotik abiatzen den lehen trena bilatu"})
+kontsultatu({"bilduma": "trips", "pipeline": [{"$match": {"stops.0.station_name": {"$regex": "bermeo", "$options": "i"}}}, {"$sort": {"start_time_s": 1}}, {"$limit": 1}, {"$project": {"_id": 0, "linea": "$route_short_name", "helmuga": "$headsign", "irteera": {"$arrayElemAt": ["$stops.arrival", 0]}}}]})
 ```
 
 **¿A qué horas pasa la E1 por Amara a partir de las 20:00?**
 
 ```
-kontsultatu({"bilduma": "trips", "pipeline": [{"$match": {"route_short_name": "E1"}}, {"$unwind": "$stops"}, {"$match": {"stops.station_name": {"$regex": "amara", "$options": "i"}, "stops.departure_s": {"$gte": 72000}}}, {"$group": {"_id": {"ordua": "$stops.arrival", "helmuga": "$headsign"}}}, {"$sort": {"_id.ordua": 1}}, {"$limit": 20}], "azalpena": "E1ak Amaratik 20:00etatik aurrera dituen pasaerak zerrendatu"})
+kontsultatu({"bilduma": "trips", "pipeline": [{"$match": {"route_short_name": "E1"}}, {"$unwind": "$stops"}, {"$match": {"stops.station_name": {"$regex": "amara", "$options": "i"}, "stops.departure_s": {"$gte": 72000}}}, {"$group": {"_id": {"ordua": "$stops.arrival", "helmuga": "$headsign"}}}, {"$sort": {"_id.ordua": 1}}, {"$limit": 20}]})
 ```
 
 **Estaciones de Bilbao accesibles en silla de ruedas**
 
 ```
-kontsultatu({"bilduma": "stations", "pipeline": [{"$match": {"municipality": {"$regex": "bilbao", "$options": "i"}, "wheelchair": true}}, {"$project": {"_id": 0, "name": 1}}, {"$sort": {"name": 1}}], "azalpena": "Bilboko geltoki irisgarriak zerrendatu"})
+kontsultatu({"bilduma": "stations", "pipeline": [{"$match": {"municipality": {"$regex": "bilbao", "$options": "i"}, "wheelchair": true}}, {"$project": {"_id": 0, "name": 1}}, {"$sort": {"name": 1}}]})
 ```
 
 **¿Qué estaciones hay a menos de 1 km de Amara?**
 ```
-kontsultatu({"bilduma": "stations", "pipeline": [{"$geoNear": {"near": {"type": "Point", "coordinates": [-1.98222, 43.31039]}, "distanceField": "distantzia_m", "maxDistance": 1000, "spherical": true}}, {"$project": {"_id": 0, "name": 1, "distantzia_m": {"$round": ["$distantzia_m", 0]}}}], "azalpena": "Amaratik 1 km baino gertuago dauden geltokiak, distantziaren arabera"})
+kontsultatu({"bilduma": "stations", "pipeline": [{"$geoNear": {"near": {"type": "Point", "coordinates": [-1.98222, 43.31039]}, "distanceField": "distantzia_m", "maxDistance": 1000, "spherical": true}}, {"$project": {"_id": 0, "name": 1, "distantzia_m": {"$round": ["$distantzia_m", 0]}}}]})
 ```
 
 **¿Cuánto cuesta un billete de la zona 2 a la 41?**
 
 ```
-kontsultatu({"bilduma": "fares", "pipeline": [{"$match": {"origin_zone": "2", "destination_zone": "41"}}, {"$project": {"_id": 0, "price": 1, "currency": 1}}], "azalpena": "2 eta 41 zonen arteko prezioa bilatu"})
+kontsultatu({"bilduma": "fares", "pipeline": [{"$match": {"origin_zone": "2", "destination_zone": "41"}}, {"$project": {"_id": 0, "price": 1, "currency": 1}}]})
 ```
 
 **Sube a 7.50 euros el precio de la zona 2 a la 41**
@@ -147,19 +147,19 @@ ezabatu({"bilduma": "trips", "iragazkia": {"route_short_name": "E4", "direction_
 **[Ahora: lunes 2026-12-07 08:15 = 29700 s] ¿Cuál es el próximo tren de Amara a Irun?**
 
 ```
-kontsultatu({"bilduma": "trips", "pipeline": [{"$match": {"$and": [{"stops.station_name": {"$regex": "amara", "$options": "i"}}, {"stops.station_name": {"$regex": "irun", "$options": "i"}}]}}, {"$addFields": {"jatorria": {"$arrayElemAt": [{"$filter": {"input": "$stops", "cond": {"$regexMatch": {"input": "$$this.station_name", "regex": "amara", "options": "i"}}}}, 0]}, "helmuga": {"$arrayElemAt": [{"$filter": {"input": "$stops", "cond": {"$regexMatch": {"input": "$$this.station_name", "regex": "irun", "options": "i"}}}}, 0]}}}, {"$match": {"$expr": {"$lt": ["$jatorria.seq", "$helmuga.seq"]}, "jatorria.departure_s": {"$gte": 29700}}}, {"$group": {"_id": {"linea": "$route_short_name", "norantza": "$headsign", "irteera": "$jatorria.arrival", "iristea": "$helmuga.arrival"}}}, {"$sort": {"_id.irteera": 1}}, {"$limit": 3}], "azalpena": "Amaratik Irunera doan hurrengo trena bilatu"})
+kontsultatu({"bilduma": "trips", "pipeline": [{"$match": {"$and": [{"stops.station_name": {"$regex": "amara", "$options": "i"}}, {"stops.station_name": {"$regex": "irun", "$options": "i"}}]}}, {"$addFields": {"jatorria": {"$arrayElemAt": [{"$filter": {"input": "$stops", "cond": {"$regexMatch": {"input": "$$this.station_name", "regex": "amara", "options": "i"}}}}, 0]}, "helmuga": {"$arrayElemAt": [{"$filter": {"input": "$stops", "cond": {"$regexMatch": {"input": "$$this.station_name", "regex": "irun", "options": "i"}}}}, 0]}}}, {"$match": {"$expr": {"$lt": ["$jatorria.seq", "$helmuga.seq"]}, "jatorria.departure_s": {"$gte": 29700}}}, {"$group": {"_id": {"linea": "$route_short_name", "norantza": "$headsign", "irteera": "$jatorria.arrival", "iristea": "$helmuga.arrival"}}}, {"$sort": {"_id.irteera": 1}}, {"$limit": 3}]})
 ```
 
 **[Ahora: martes 2026-12-08 11:09 = 40140 s] ¿Qué trenes pasan ahora por Errenteria?**
 
 ```
-kontsultatu({"bilduma": "trips", "pipeline": [{"$match": {"stops.station_name": {"$regex": "^errenteria$", "$options": "i"}}}, {"$unwind": "$stops"}, {"$match": {"stops.station_name": {"$regex": "^errenteria$", "$options": "i"}, "stops.departure_s": {"$gte": 40140, "$lte": 41940}}}, {"$group": {"_id": {"linea": "$route_short_name", "norantza": "$headsign", "geltokia": "$stops.station_name", "ordua": "$stops.arrival"}}}, {"$sort": {"_id.ordua": 1}}, {"$limit": 20}], "azalpena": "Errenteriatik hurrengo 30 minutuetan pasatzen diren trenak zerrendatu"})
+kontsultatu({"bilduma": "trips", "pipeline": [{"$match": {"stops.station_name": {"$regex": "^errenteria$", "$options": "i"}}}, {"$unwind": "$stops"}, {"$match": {"stops.station_name": {"$regex": "^errenteria$", "$options": "i"}, "stops.departure_s": {"$gte": 40140, "$lte": 41940}}}, {"$group": {"_id": {"linea": "$route_short_name", "norantza": "$headsign", "geltokia": "$stops.station_name", "ordua": "$stops.arrival"}}}, {"$sort": {"_id.ordua": 1}}, {"$limit": 20}]})
 ```
 
 **[Ahora: jueves 2026-12-10 11:14 = 40440 s] ¿Cuántos trenes pasan hoy por Errenteria?**
 
 ```
-kontsultatu({"bilduma": "trips", "pipeline": [{"$match": {"stops": {"$elemMatch": {"station_name": {"$regex": "^errenteria$", "$options": "i"}}}}}, {"$lookup": {"from": "services", "localField": "service_id", "foreignField": "_id", "as": "service"}}, {"$match": {"service.days": "thursday", "service.start_date": {"$lte": {"$date": "2026-12-10T00:00:00Z"}}, "service.end_date": {"$gte": {"$date": "2026-12-10T00:00:00Z"}}, "service.exceptions": {"$not": {"$elemMatch": {"date": {"$date": "2026-12-10T00:00:00Z"}, "type": "removed"}}}}}, {"$count": "kopurua"}], "azalpena": "Gaur Errenteriatik pasatzen diren trenak zenbatu"})
+kontsultatu({"bilduma": "trips", "pipeline": [{"$match": {"stops": {"$elemMatch": {"station_name": {"$regex": "^errenteria$", "$options": "i"}}}}}, {"$lookup": {"from": "services", "localField": "service_id", "foreignField": "_id", "as": "service"}}, {"$match": {"service.days": "thursday", "service.start_date": {"$lte": {"$date": "2026-12-10T00:00:00Z"}}, "service.end_date": {"$gte": {"$date": "2026-12-10T00:00:00Z"}}, "service.exceptions": {"$not": {"$elemMatch": {"date": {"$date": "2026-12-10T00:00:00Z"}, "type": "removed"}}}}}, {"$count": "kopurua"}]})
 ```
 
 ## Geltokien koordenatuak (lon, lat)

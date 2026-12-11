@@ -31,6 +31,17 @@ from assistant.mapa import mapako_datuak
 # Baieztapenaren zain dauden aldaketak: {id: (galdera, eragiketa)}
 # Zerbitzarian gordetzen dira: webak id-a bakarrik bidaltzen du, ez eragiketa.
 ZAIN = {}
+import re
+
+# Galdera → erantzun osoa. Kontsultak bakarrik (aldaketak inoiz ez).
+CACHE = {}
+# Orduaren araberako galderak ez dira gordetzen (erantzuna aldatzen da)
+_DENBORAZKOAK = re.compile(r"(hoy|ahora|próxim|proxim|siguiente|mañana|gaur|orain|hurrengo|bihar)", re.I)
+
+
+def _gakoa(galdera):
+    """'¿Cuántos  viajes tiene la E1?' → 'cuántos viajes tiene la e1'"""
+    return re.sub(r"[¿?¡!.,]", "", " ".join(galdera.lower().split()))
 
 
 def _json_seguru(objektua):
@@ -40,6 +51,11 @@ def _json_seguru(objektua):
 
 def galdetu(galdera):
     """Galdera bat prozesatu eta webak marrazteko dict bat itzultzen du."""
+    gakoa = _gakoa(galdera)
+    if gakoa in CACHE:
+        erantzuna = {**CACHE[gakoa], "cache": True, "llm_ms": 0}
+        erregistratu(galdera, erantzuna["eragiketa"], {"kopurua": erantzuna["kopurua"]})
+        return erantzuna
 
     # 1) LLMari galdetu tresnekin (tool calling)
     hasiera = time.time()
@@ -88,7 +104,7 @@ def galdetu(galdera):
     hasiera2 = time.time()
     erantzuna = erantzuna_idatzi(deia, emaitzak)
     llm_erantzuna_ms = round((time.time() - hasiera2) * 1000)    # 2. deia: erantzuna idatzi
-    return {
+    erantzuna_osoa =  {
         "mota": "erantzuna",
         "erantzuna": erantzuna,
         "eragiketa": _json_seguru(eragiketa),
@@ -102,6 +118,9 @@ def galdetu(galdera):
         "mapa": mapako_datuak(eragiketa, emaitzak),     # geltokirik ez badago → None
 
     }
+    if not _DENBORAZKOAK.search(galdera):
+        CACHE[gakoa] = erantzuna_osoa
+    return erantzuna_osoa
 
 
 def baieztatu(id_, bai):
@@ -109,6 +128,7 @@ def baieztatu(id_, bai):
     zain = ZAIN.pop(id_, None)          # atera eta ezabatu: ezin da bi aldiz baieztatu
     if zain is None:
         return {"mota": "errorea", "mezua": "Ez dago aldaketarik id horrekin (iraungita edo erabilita)."}
+    CACHE.clear()        # datuak aldatu dira → gordetako erantzunak zaharkituta
 
     galdera, eragiketa = zain
 
