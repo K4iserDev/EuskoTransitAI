@@ -84,11 +84,13 @@ def galdetu(galdera):
 
     # 2) Tresnarik ez: Euskotreni buruzkoa ez da (ereduak testuz erantzun du
     if deia.eragiketa is None:
-        if not (deia.testua or "").strip():          # ← NUEVO: eredua hutsik → ez da "ez_dagokio"
+        if not (deia.testua or "").strip():
             erregistratu(galdera, errorea="Ereduak ez du tresna-dei baliozkorik sortu")
             return {"mota": "errorea", "mezua": "Ezin izan da kontsulta sortu. Saiatu galdera beste modu batera."}
         eragiketa = {"operazioa": "ez_dagokio", "azalpena": deia.testua}
-        
+        erregistratu(galdera, eragiketa)                      # ← FALTA
+        return {"mota": "ez_dagokio", "mezua": deia.testua}   # ← FALTA
+
     # 3) Tresnaren argumentuak balidatu
     try:
         eragiketa = balidatu(deia.eragiketa)
