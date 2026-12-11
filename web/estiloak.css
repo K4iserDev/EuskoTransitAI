@@ -108,6 +108,7 @@ body {
   padding: 32px 40px;
   display: flex; flex-direction: column; gap: 20px;
   max-width: 920px; width: 100%;
+  margin: 0 auto;                 /* ← NUEVO: centrado */
   overflow-y: auto;
   min-height: 0;
 }
@@ -151,7 +152,8 @@ body {
 /* ----- Formularioa ----- */
 .formularioa {
   margin: 0 40px 28px; max-width: 840px;
-  display: flex; gap: 8px;
+/* línea 153, la caja de escribir */
+  margin: 0 auto 28px; max-width: 840px; width: calc(100% - 80px);  
   background: var(--txuria); border: 1px solid #D9D9D2; border-radius: 14px; padding: 8px;
 }
 .formularioa input {
