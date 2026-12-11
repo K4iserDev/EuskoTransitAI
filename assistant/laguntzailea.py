@@ -26,6 +26,8 @@ from assistant.balidatzailea import balidatu, aldaketa_da, BalidazioErrorea
 from assistant.exekutatzailea import aurreikusi, exekutatu, ExekuzioErrorea
 from assistant.erregistroa import erregistratu
 from assistant.mapa import mapako_datuak
+from assistant.txantiloiak import erantzun_azkarra        # con los demás imports
+
 
 
 # Baieztapenaren zain dauden aldaketak: {id: (galdera, eragiketa)}
@@ -100,10 +102,13 @@ def galdetu(galdera):
     erregistratu(galdera, eragiketa, emaitza)
 
     # 6) Tresnaren emaitza LLMari itzuli: erantzuna idazten du datu errealekin bakarrik
+    
     emaitzak = _json_seguru(emaitza["emaitzak"])
     hasiera2 = time.time()
-    erantzuna = erantzuna_idatzi(deia, emaitzak)
-    llm_erantzuna_ms = round((time.time() - hasiera2) * 1000)    # 2. deia: erantzuna idatzi
+    erantzuna = erantzun_azkarra(emaitzak)
+    if erantzuna is None:
+        erantzuna = erantzuna_idatzi(deia, emaitzak)
+    llm_erantzuna_ms = round((time.time() - hasiera2) * 1000)   # 2. deia: erantzuna idatzi
     erantzuna_osoa =  {
         "mota": "erantzuna",
         "erantzuna": erantzuna,

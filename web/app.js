@@ -136,9 +136,9 @@ function marraztuMapa(mezua, mapa) {
 // ----- 6. Erantzun motak marraztu -----
 function marraztuErantzuna(d) {
   const mezua = gehituLaguntzailea(d.erantzuna);
-  const segundoak = (d.llm_ms / 1000).toFixed(1);
-  mezua.append(eragiketaBlokea(d.eragiketa, `${d.kopurua} emaitza · ${d.denbora_ms} ms · LLM ${segundoak} s`));
-  if (d.mapa) marraztuMapa(mezua, d.mapa);                     // ← NUEVO
+  const llm = d.cache ? "⚡ cache" : `LLM ${(d.llm_ms / 1000).toFixed(1)} s`;
+  mezua.append(eragiketaBlokea(d.eragiketa, `${d.kopurua} emaitza · ${d.denbora_ms} ms · ${llm}`));
+  if (d.mapa) marraztuMapa(mezua, d.mapa);
 }
 
 function marraztuBaieztapena(d) {
@@ -155,8 +155,7 @@ function marraztuBaieztapena(d) {
   botoiak.append(bai, ez);
   txartela.append(botoiak);
   beheraJoan();
-  const llm = d.cache ? "⚡ cache" : `LLM ${(d.llm_ms / 1000).toFixed(1)} s`;
-  mezua.append(eragiketaBlokea(d.eragiketa, `${d.kopurua} emaitza · ${d.denbora_ms} ms · ${llm}`));
+  
 }
 
 
