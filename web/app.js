@@ -97,7 +97,27 @@ function eragiketaBlokea(eragiketa, xehetasuna) {
   const kodea = { ...eragiketa };
   delete kodea.azalpena;
   details.append(sortu("pre", "pipeline", JSON.stringify(kodea, null, 2)));
+    if (eragiketa.operazioa === "aggregate") {
+    const komandoa = `db.${eragiketa.bilduma}.aggregate(${JSON.stringify(eragiketa.pipeline, null, 2)})`
+      .replace(/\{\s*"\$date":\s*"([^"]+)"\s*\}/g, 'ISODate("$1")');   // EJSON → mongosh
+    const botoia = sortu("button", "botoia botoia--bigarrena", "📋 mongosh-erako kopiatu");
+    botoia.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(komandoa);
+      botoia.textContent = "✓ Kopiatuta";
+    });
+    details.append(botoia);
+  }
   return details;
+}
+function popupa(testua, p) {
+  const div = sortu("div", "", "");
+  div.append(sortu("div", "", testua));
+  const a = sortu("a", "", "Ireki Google Maps-en ↗");
+  a.href = `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`;
+  a.target = "_blank";
+  a.rel = "noopener";                       // segurtasuna: orri berriak ezin du gurea kontrolatu
+  div.append(a);
+  return div;
 }
 
 // ----- Mapa (Leaflet): erantzunean geltokiak badaude -----
@@ -118,7 +138,7 @@ function marraztuMapa(mezua, mapa) {
       : p.izena;
     L.circleMarker([p.lat, p.lon], { radius: 8, color: "#fff", weight: 2, fillColor: "#0F766E", fillOpacity: 1 })
       .addTo(m)
-      .bindPopup(sortu("span", "", testua));                    // textContent → segurua
+      .bindPopup(popupa(testua, p))                 // textContent → segurua
     mugak.push([p.lat, p.lon]);
   }
 

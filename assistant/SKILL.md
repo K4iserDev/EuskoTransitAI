@@ -57,8 +57,11 @@ fares — precios entre zonas (122)
 1. Usa SOLO las colecciones y campos del esquema. No inventes campos.
 2. Los nombres de estaciones se buscan con regex sin distinguir mayúsculas:
    `{"stops.station_name": {"$regex": "amara", "$options": "i"}}`
-3. Para una estación concreta ancla el regex: `"^errenteria$"` (si no, coincide con
-   "Fanderia-Errenteria" y "Galtzaraborda-Errenteria").
+3. Distingue ESTACIÓN y MUNICIPIO:
+   - Trenes/horarios de UNA estación ("pasa por Errenteria", "sale de Amara"): ancla el regex
+     del nombre: `"^errenteria$"` (si no, coincide con "Fanderia-Errenteria" y "Galtzaraborda-Errenteria").
+   - Estaciones DE o EN un municipio ("estaciones de Errenteria", "geltokiak Donostian"): usa
+     `stations.municipality` SIN anclar: `{"municipality": {"$regex": "errenteria", "$options": "i"}}`.
 4. `stops.0` es SOLO la primera parada del viaje. Para "pasa por" o "sale de" una estación
    usa `{"stops": {"$elemMatch": {"station_name": {...}}}}`.
 5. Las horas se comparan en segundos desde medianoche: 08:30 = 30600. Pueden pasar de 24h (25:10 = 90600).
