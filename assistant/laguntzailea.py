@@ -82,12 +82,13 @@ def galdetu(galdera):
         return {"mota": "errorea", "mezua": f"LLM errorea: {e}"}
     llm_tresna_ms = round((time.time() - hasiera) * 1000)        # 1. deia: tresna aukeratu
 
-    # 2) Tresnarik ez: Euskotreni buruzkoa ez da (ereduak testuz erantzun du)
+    # 2) Tresnarik ez: Euskotreni buruzkoa ez da (ereduak testuz erantzun du
     if deia.eragiketa is None:
+        if not (deia.testua or "").strip():          # ← NUEVO: eredua hutsik → ez da "ez_dagokio"
+            erregistratu(galdera, errorea="Ereduak ez du tresna-dei baliozkorik sortu")
+            return {"mota": "errorea", "mezua": "Ezin izan da kontsulta sortu. Saiatu galdera beste modu batera."}
         eragiketa = {"operazioa": "ez_dagokio", "azalpena": deia.testua}
-        erregistratu(galdera, eragiketa)
-        return {"mota": "ez_dagokio", "mezua": deia.testua}
-
+        
     # 3) Tresnaren argumentuak balidatu
     try:
         eragiketa = balidatu(deia.eragiketa)

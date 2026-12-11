@@ -26,9 +26,14 @@ Deia = namedtuple("Deia", ["eragiketa", "testua", "mezuak", "tresna"])
 
 
 def sortu_kontsulta(galdera, modeloa=None):
+    
     """Galdera LLMari bidali tresnekin. Ereduak tresna bat deitu badu, eragiketa itzultzen du."""
     mezuak = kontsulta_mezuak(galdera)
     mezua = chat_tresnekin(mezuak, TRESNAK, modeloa)
+
+
+    if not mezua.tool_calls:
+        return Deia(None, mezua.content, mezuak, None)
 
     if not mezua.tool_calls:
         return Deia(None, mezua.content, mezuak, None)
