@@ -102,10 +102,10 @@ kontsultatu({"bilduma": "trips", "pipeline": [{"$match": {"route_short_name": "E
 
 kontsultatu({"bilduma": "stations", "pipeline": [{"$geoNear": {"near": {"geltokia": "Amara"}, "distanceField": "distantzia_m", "maxDistance": 1000, "spherical": true}}, {"$project": {"_id": 0, "name": 1, "distantzia_m": {"$round": ["$distantzia_m", 0]}}}]})
 
-**[Ahora: lunes 2026-12-07 08:15 = 29700 s] ¿A qué hora sale el primer tren de Amara a Irun?**
+**¿A qué hora sale el primer tren de Bermeo?**
 
 ```
-kontsultatu({"bilduma": "trips", "pipeline": [{"$match": {"$and": [{"stops.station_name": {"$regex": "amara", "$options": "i"}}, {"stops.station_name": {"$regex": "irun", "$options": "i"}}]}}, {"$lookup": {"from": "services", "localField": "service_id", "foreignField": "_id", "as": "service"}}, {"$match": {"service.days": "monday", "service.start_date": {"$lte": {"$date": "2026-12-07T00:00:00Z"}}, "service.end_date": {"$gte": {"$date": "2026-12-07T00:00:00Z"}}, "service.exceptions": {"$not": {"$elemMatch": {"date": {"$date": "2026-12-07T00:00:00Z"}, "type": "removed"}}}}}, {"$addFields": {"jatorria": {"$arrayElemAt": [{"$filter": {"input": "$stops", "cond": {"$regexMatch": {"input": "$$this.station_name", "regex": "amara", "options": "i"}}}}, 0]}, "helmuga": {"$arrayElemAt": [{"$filter": {"input": "$stops", "cond": {"$regexMatch": {"input": "$$this.station_name", "regex": "irun", "options": "i"}}}}, 0]}}}, {"$match": {"$expr": {"$lt": ["$jatorria.seq", "$helmuga.seq"]}}}, {"$sort": {"jatorria.departure_s": 1}}, {"$limit": 1}, {"$project": {"_id": 0, "linea": "$route_short_name", "irteera": "$jatorria.arrival", "iristea": "$helmuga.arrival"}}]})
+kontsultatu({"bilduma": "trips", "pipeline": [{"$match": {"stops.0.station_name": {"$regex": "bermeo", "$options": "i"}}}, {"$sort": {"start_time_s": 1}}, {"$limit": 1}, {"$project": {"_id": 0, "linea": "$route_short_name", "helmuga": "$headsign", "irteera": {"$arrayElemAt": ["$stops.arrival", 0]}}}]})
 ```
 
 **¿A qué horas pasa la E1 por Amara a partir de las 20:00?**
