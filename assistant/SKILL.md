@@ -4,7 +4,6 @@ description: Responder preguntas sobre los horarios, líneas, estaciones y tarif
 ---
 # Skill: asistente de Euskotren sobre MongoDB
 
-
 ## Herramientas
 
 | Herramienta                                        | Para qué                              | ¿Pide confirmación al usuario? |
@@ -73,7 +72,8 @@ fares — precios entre zonas (122)
 12. Las fechas se escriben así: `{"$date": "2026-12-08T00:00:00Z"}`.
 13. Limita los resultados largos con `{"$limit": 20}`.
 14. `aldatu` y `ezabatu` SIEMPRE con un `iragazkia` concreto; nunca vacío.
-15. "topo", "tren", "tranvía" y "euskotren" significan lo mismo: viajes de la colección `trips`.
+15. "topo", "tren", "tranvía" y "euskotren" en preguntas de viajes/horarios = colección `trips`.
+    Pero si preguntan QUÉ LÍNEAS son de tranvía o de tren, usa el tipo de línea en `routes`.
 16. "E1", "E4", "T1"... son `short_name` en routes y `route_short_name` en trips. NUNCA son `_id`.
 17. Las estaciones de una línea están en trips.stops: $match route_short_name → $unwind "$stops"
     → $group por "$stops.station_id".
@@ -82,6 +82,9 @@ fares — precios entre zonas (122)
 19. En $group, todo campo que no sea _id necesita un acumulador: {"$sum": 1}, {"$first": "$x"}, {"$addToSet": "$x"}.
 20. Horarios: "primer/último tren" sin hora = del día completo (NO uses la hora actual).
     "Próximo/siguiente" = desde la hora actual. Si no se dice el día, usa hoy ($lookup services).
+21. $geoNear SIEMPRE es la PRIMERA etapa, en la colección stations. Nada antes.
+    Coge las coordenadas de la tabla "Geltokien koordenatuak". Para filtrar, usa "query"
+    dentro de $geoNear o un $match DESPUÉS.
 
 ## Ejemplos
 
@@ -113,6 +116,11 @@ kontsultatu({"bilduma": "trips", "pipeline": [{"$match": {"route_short_name": "E
 
 ```
 kontsultatu({"bilduma": "stations", "pipeline": [{"$match": {"municipality": {"$regex": "bilbao", "$options": "i"}, "wheelchair": true}}, {"$project": {"_id": 0, "name": 1}}, {"$sort": {"name": 1}}], "azalpena": "Bilboko geltoki irisgarriak zerrendatu"})
+```
+
+**¿Qué estaciones hay a menos de 1 km de Amara?**
+```
+kontsultatu({"bilduma": "stations", "pipeline": [{"$geoNear": {"near": {"type": "Point", "coordinates": [-1.98222, 43.31039]}, "distanceField": "distantzia_m", "maxDistance": 1000, "spherical": true}}, {"$project": {"_id": 0, "name": 1, "distantzia_m": {"$round": ["$distantzia_m", 0]}}}], "azalpena": "Amaratik 1 km baino gertuago dauden geltokiak, distantziaren arabera"})
 ```
 
 **¿Cuánto cuesta un billete de la zona 2 a la 41?**

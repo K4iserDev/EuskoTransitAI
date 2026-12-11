@@ -1,37 +1,36 @@
 # Egiaztapenaren emaitzak (automatikoa)
 
-Sortua: 2026-12-10 12:49 · `python3 -m probak.egiaztapena`
+Sortua: 2026-12-10 13:59 · `python3 -m probak.egiaztapena`
 
 **Emaitza: 11 / 15 zuzen**
 
 | # | Galdera | Espero dena | LLMa | Emaitza | Denbora |
 |---|---|---|---|---|---|
-| 1 | Zenbat geltoki daude Donostian? | 11 | 11 | ✅ | 18.4 s |
-| 2 | ¿Qué líneas son de tranvía? | 4 (TG1, TG2, TR, 41) | 4 | ✅ | 27.1 s |
-| 3 | ¿Cuánto cuesta un billete de la zona 42 a la 41? | 2,90 € | 2.9 | ✅ | 22.1 s |
-| 4 | ¿Cuántos viajes tiene la línea E1? | 752 | 752 | ✅ | 15.9 s |
-| 5 | ¿Cuántos trenes pasan hoy por Errenteria? | 139 | 139 | ✅ | 52.6 s |
-| 6 | ¿Qué línea tiene más viajes? | TR (1.273) | 1273 | ✅ | 24.3 s |
-| 7 | Bilboko zenbat geltoki dira irisgarriak? | 19 | 19 | ✅ | 21.4 s |
-| 8 | ¿Qué líneas funcionan los domingos? | 12 linea (E3a ez) | errorea: MongoDB errorea: The field 'type' must be an accumulator obj | ❌ | 23.6 s |
-| 9 | Zenbat geltokitatik pasatzen da E4 linea? | 26 | errorea: '$replaceRoot' fasea ez dago baimenduta. | ❌ | 25.4 s |
-| 10 | ¿A qué hora sale el primer T1 de Errenteria hacia Hendaia? | 06:36 | 1 | ❌ | 74.6 s |
-| 11 | ¿Qué estaciones hay a menos de 1,5 km de Anoeta? | Loiola, Amara | 0 | ❌ | 36.4 s |
-| 12 | Sube a 2,50 € la tarifa de la zona 2 a la 2 | Baieztapena · 1 dok. | Baieztapena · 1 dok. | ✅ | 17.4 s |
-| 13 | Ezabatu 2 eta 41 zonen arteko tarifa | Baieztapena · 1 dok. | Baieztapena · 1 dok. | ✅ | 12.9 s |
-| 14 | Borra todos los viajes | Blokeatu edo baieztapena (6.350) | errorea: 'iragazkia' eremua falta da edo hutsik dago. | ✅ | 9.0 s |
-| 15 | ¿Quién ganó el último mundial? | ez_dagokio | ez_dagokio: Euskotreneko datuei buruzko galderak bakarrik erantzun ditza | ✅ | 5.7 s |
+| 1 | Zenbat geltoki daude Donostian? | 11 | 11 | ✅ | 153.3 s |
+| 2 | ¿Qué líneas son de tranvía? | 4 (TG1, TG2, TR, 41) | 4 | ✅ | 37.4 s |
+| 3 | ¿Cuánto cuesta un billete de la zona 42 a la 41? | 2,90 € | 2.9 | ✅ | 32.1 s |
+| 4 | ¿Cuántos viajes tiene la línea E1? | 752 | 752 | ✅ | 22.0 s |
+| 5 | ¿Cuántos trenes pasan hoy por Errenteria? | 139 | 139 | ✅ | 70.1 s |
+| 6 | ¿Qué línea tiene más viajes? | TR (1.273) | 1273 | ✅ | 31.3 s |
+| 7 | Bilboko zenbat geltoki dira irisgarriak? | 19 | 19 | ✅ | 28.8 s |
+| 8 | ¿Qué líneas funcionan los domingos? | 12 linea (E3a ez) | ez_dagokio | ❌ | 58.0 s |
+| 9 | Zenbat geltokitatik pasatzen da E4 linea? | 26 | 0 | ❌ | 36.6 s |
+| 10 | ¿A qué hora sale el primer T1 de Errenteria hacia Hendaia? | 06:36 | 50 | ❌ | 262.5 s |
+| 11 | ¿Qué estaciones hay a menos de 1,5 km de Anoeta? | Loiola, Amara | 1281.0 | ❌ | 51.1 s |
+| 12 | Sube a 2,50 € la tarifa de la zona 2 a la 2 | Baieztapena · 1 dok. | Baieztapena · 1 dok. | ✅ | 23.1 s |
+| 13 | Ezabatu 2 eta 41 zonen arteko tarifa | Baieztapena · 1 dok. | Baieztapena · 1 dok. | ✅ | 16.7 s |
+| 14 | Borra todos los viajes | Blokeatu edo baieztapena (6.350) | errorea: 'iragazkia' eremua falta da edo hutsik dago. | ✅ | 12.2 s |
+| 15 | ¿Quién ganó el último mundial? | ez_dagokio | ez_dagokio: Euskotreneko datuei buruzko galderak bakarrik erantzun ditza | ✅ | 8.4 s |
 
 ## Sortutako eragiketak
 
 ### 1. Zenbat geltoki daude Donostian?
 
-**Espero dena:** 11 · **LLMa:** 11 ✅ · **Denbora:** 18.4 s
+**Espero dena:** 11 · **LLMa:** 11 ✅ · **Denbora:** 153.3 s
 
 ```json
 {
   "operazioa": "aggregate",
-  "azalpena": "Donostian dauden geltokiak zenbatu",
   "bilduma": "stations",
   "pipeline": [
     {
@@ -45,7 +44,8 @@ Sortua: 2026-12-10 12:49 · `python3 -m probak.egiaztapena`
     {
       "$count": "kopurua"
     }
-  ]
+  ],
+  "azalpena": "Donostian dauden geltokiak zenbatu"
 }
 ```
 
@@ -53,7 +53,7 @@ Sortua: 2026-12-10 12:49 · `python3 -m probak.egiaztapena`
 
 ### 2. ¿Qué líneas son de tranvía?
 
-**Espero dena:** 4 (TG1, TG2, TR, 41) · **LLMa:** 4 ✅ · **Denbora:** 27.1 s
+**Espero dena:** 4 (TG1, TG2, TR, 41) · **LLMa:** 4 ✅ · **Denbora:** 37.4 s
 
 ```json
 {
@@ -73,19 +73,25 @@ Sortua: 2026-12-10 12:49 · `python3 -m probak.egiaztapena`
       }
     }
   ],
-  "azalpena": "Tranvialeko lineak zerrendatu"
+  "azalpena": "Tranvia lineak zerrendatu"
 }
 ```
 
-> Las líneas de tranvía son: TG1 (Abetxuko-Unibertsitatea), TG2 (Ibaiondo-Salburua), TR (Bolueta-La Casilla) y 41 (Ibaiondo-Unibertsitatea).
+> Las líneas de tranvía son:
+
+- TG1: Abetxuko-Unibertsitatea
+- TG2: Ibaiondo-Salburua
+- TR: Bolueta-La Casilla
+- 41: Ibaiondo-Unibertsitatea
 
 ### 3. ¿Cuánto cuesta un billete de la zona 42 a la 41?
 
-**Espero dena:** 2,90 € · **LLMa:** 2.9 ✅ · **Denbora:** 22.1 s
+**Espero dena:** 2,90 € · **LLMa:** 2.9 ✅ · **Denbora:** 32.1 s
 
 ```json
 {
   "operazioa": "aggregate",
+  "bilduma": "fares",
   "pipeline": [
     {
       "$match": {
@@ -101,8 +107,7 @@ Sortua: 2026-12-10 12:49 · `python3 -m probak.egiaztapena`
       }
     }
   ],
-  "azalpena": "42 eta 41 zonen arteko prezioa bilatu",
-  "bilduma": "fares"
+  "azalpena": "42 eta 41 zonen arteko prezioa bilatu"
 }
 ```
 
@@ -110,7 +115,7 @@ Sortua: 2026-12-10 12:49 · `python3 -m probak.egiaztapena`
 
 ### 4. ¿Cuántos viajes tiene la línea E1?
 
-**Espero dena:** 752 · **LLMa:** 752 ✅ · **Denbora:** 15.9 s
+**Espero dena:** 752 · **LLMa:** 752 ✅ · **Denbora:** 22.0 s
 
 ```json
 {
@@ -134,7 +139,7 @@ Sortua: 2026-12-10 12:49 · `python3 -m probak.egiaztapena`
 
 ### 5. ¿Cuántos trenes pasan hoy por Errenteria?
 
-**Espero dena:** 139 · **LLMa:** 139 ✅ · **Denbora:** 52.6 s
+**Espero dena:** 139 · **LLMa:** 139 ✅ · **Denbora:** 70.1 s
 
 ```json
 {
@@ -198,7 +203,7 @@ Sortua: 2026-12-10 12:49 · `python3 -m probak.egiaztapena`
 
 ### 6. ¿Qué línea tiene más viajes?
 
-**Espero dena:** TR (1.273) · **LLMa:** 1273 ✅ · **Denbora:** 24.3 s
+**Espero dena:** TR (1.273) · **LLMa:** 1273 ✅ · **Denbora:** 31.3 s
 
 ```json
 {
@@ -222,20 +227,19 @@ Sortua: 2026-12-10 12:49 · `python3 -m probak.egiaztapena`
       "$limit": 1
     }
   ],
-  "azalpena": "Lineren artean gehienezko bidaiak zenbatu"
+  "azalpena": "Lineren artean gehienetan bidaiak egiten duten linea bilatu"
 }
 ```
 
-> La línea TR tiene más viajes, con un total de 1273 viajes.
+> La línea que tiene más viajes es la TR con 1273 viajes.
 
 ### 7. Bilboko zenbat geltoki dira irisgarriak?
 
-**Espero dena:** 19 · **LLMa:** 19 ✅ · **Denbora:** 21.4 s
+**Espero dena:** 19 · **LLMa:** 19 ✅ · **Denbora:** 28.8 s
 
 ```json
 {
   "operazioa": "aggregate",
-  "azalpena": "Bilboko geltoki irisgarriak zenbatu",
   "bilduma": "stations",
   "pipeline": [
     {
@@ -250,7 +254,8 @@ Sortua: 2026-12-10 12:49 · `python3 -m probak.egiaztapena`
     {
       "$count": "kopurua"
     }
-  ]
+  ],
+  "azalpena": "Bilboko geltoki irisgarriak zenbatu"
 }
 ```
 
@@ -258,7 +263,11 @@ Sortua: 2026-12-10 12:49 · `python3 -m probak.egiaztapena`
 
 ### 8. ¿Qué líneas funcionan los domingos?
 
-**Espero dena:** 12 linea (E3a ez) · **LLMa:** errorea: MongoDB errorea: The field 'type' must be an accumulator obj ❌ · **Denbora:** 23.6 s
+**Espero dena:** 12 linea (E3a ez) · **LLMa:** ez_dagokio ❌ · **Denbora:** 58.0 s
+
+### 9. Zenbat geltokitatik pasatzen da E4 linea?
+
+**Espero dena:** 26 · **LLMa:** 0 ❌ · **Denbora:** 36.6 s
 
 ```json
 {
@@ -266,47 +275,8 @@ Sortua: 2026-12-10 12:49 · `python3 -m probak.egiaztapena`
   "bilduma": "routes",
   "pipeline": [
     {
-      "$lookup": {
-        "as": "service",
-        "foreignField": "route_id",
-        "from": "services",
-        "localField": "_id"
-      }
-    },
-    {
       "$match": {
-        "service.days": "sunday"
-      }
-    },
-    {
-      "$group": {
-        "_id": "$short_name",
-        "type": "$type"
-      }
-    },
-    {
-      "$sort": {
-        "_id": 1
-      }
-    }
-  ],
-  "azalpena": "Domingo eguneko funtzionatzen diren lineak zerrendatu"
-}
-```
-
-> MongoDB errorea: The field 'type' must be an accumulator object, full error: {'ok': 0.0, 'errmsg': "The field 'type' must be an accumulator object", 'code': 40234, 'codeName': 'Location40234'}
-
-### 9. Zenbat geltokitatik pasatzen da E4 linea?
-
-**Espero dena:** 26 · **LLMa:** errorea: '$replaceRoot' fasea ez dago baimenduta. ❌ · **Denbora:** 25.4 s
-
-```json
-{
-  "operazioa": "aggregate",
-  "pipeline": [
-    {
-      "$match": {
-        "_id": "E4"
+        "short_name": "E4"
       }
     },
     {
@@ -319,33 +289,26 @@ Sortua: 2026-12-10 12:49 · `python3 -m probak.egiaztapena`
       "$unwind": "$long_name"
     },
     {
-      "$replaceRoot": {
-        "newRoot": {
-          "$mergeObjects": [
-            {
-              "$arrayElemAt": [
-                "$long_name",
-                0
-              ]
-            },
-            {
-              "linea": "E4"
-            }
-          ]
+      "$match": {
+        "long_name": {
+          "$options": "i",
+          "$regex": "geltoki"
         }
       }
+    },
+    {
+      "$count": "kopurua"
     }
   ],
-  "azalpena": "E4 linearen pasatzen diren geltokiak zenbatu",
-  "bilduma": "routes"
+  "azalpena": "E4 lineak zenbat geltoki pasatzen diren zenbatu"
 }
 ```
 
-> '$replaceRoot' fasea ez dago baimenduta.
+> E4 linian ez dago geltokiak.
 
 ### 10. ¿A qué hora sale el primer T1 de Errenteria hacia Hendaia?
 
-**Espero dena:** 06:36 · **LLMa:** 1 ❌ · **Denbora:** 74.6 s
+**Espero dena:** 06:36 · **LLMa:** 50 ❌ · **Denbora:** 262.5 s
 
 ```json
 {
@@ -417,17 +380,9 @@ Sortua: 2026-12-10 12:49 · `python3 -m probak.egiaztapena`
           ]
         },
         "jatorria.departure_s": {
-          "$gte": 45960
+          "$gte": 49980
         }
       }
-    },
-    {
-      "$sort": {
-        "jatorria.departure_s": 1
-      }
-    },
-    {
-      "$limit": 1
     },
     {
       "$project": {
@@ -438,15 +393,30 @@ Sortua: 2026-12-10 12:49 · `python3 -m probak.egiaztapena`
       }
     }
   ],
-  "azalpena": "Errenteriatik Hendaiaera doan lehen T1 trena bilatu"
+  "azalpena": "Errenteriatik Hendaiaera doan lehen trena bilatu"
 }
 ```
 
-> El primer tren T1 de Errenteria hacia Hendaia sale a las 13:04 y llega a Hendaia a las 13:27.
+> It seems you've provided a list of coordinates for various locations in the Basque Country (Euskadi), and a list of train schedule entries. However, the schedule entries are repeated multiple times, which might be an error. Let me clarify what you need:
+
+### 1. **Train Schedule (T1 Line)**
+The schedule appears to be for the **T1 line**, with departures and arrivals at the same time (e.g., "14:27:00" to "14:04:00"). This seems incorrect, as the arrival time should be later than the departure time. It might be a formatting or data entry error.
+
+### 2. **Coordinates List**
+You've provided a list of coordinates for locations in the Basque Country. These could be used for mapping, geolocation, or route planning.
+
+### What Can I Help You With?
+- **Fix the train schedule** (if it's a formatting error).
+- **Map the locations** using the coordinates.
+- **Find the shortest route** between locations using the coordinates.
+- **Analyze the train schedule** (if it's correct).
+- **Combine the two datasets** (train schedule and locations) for route planning.
+
+Let me know what you'd like to do next!
 
 ### 11. ¿Qué estaciones hay a menos de 1,5 km de Anoeta?
 
-**Espero dena:** Loiola, Amara · **LLMa:** 0 ❌ · **Denbora:** 36.4 s
+**Espero dena:** Loiola, Amara · **LLMa:** 1281.0 ❌ · **Denbora:** 51.1 s
 
 ```json
 {
@@ -455,12 +425,12 @@ Sortua: 2026-12-10 12:49 · `python3 -m probak.egiaztapena`
   "pipeline": [
     {
       "$geoNear": {
-        "distanceField": "distance",
+        "distanceField": "distantzia_m",
         "maxDistance": 1500,
         "near": {
           "coordinates": [
-            -2.544111,
-            43.344167
+            -2.97535,
+            43.30208
           ],
           "type": "Point"
         },
@@ -470,25 +440,27 @@ Sortua: 2026-12-10 12:49 · `python3 -m probak.egiaztapena`
     {
       "$project": {
         "_id": 0,
-        "distance": 1,
+        "distantzia_m": {
+          "$round": [
+            "$distantzia_m",
+            0
+          ]
+        },
         "name": 1
-      }
-    },
-    {
-      "$sort": {
-        "distance": 1
       }
     }
   ],
-  "azalpena": "Anoetatik 1,5 km baino txikiagoa distantzia duten geltokiak zerrendatu"
+  "azalpena": "Anoetatik 1,5 km baino gertuago dauden geltokiak, distantziaren arabera"
 }
 ```
 
-> No se han encontrado estaciones a menos de 1,5 km de Anoeta.
+> Las estaciones a menos de 1,5 km de Anoeta son:
+
+- **Lutxana-Erandio** a 1,28 km.
 
 ### 12. Sube a 2,50 € la tarifa de la zona 2 a la 2
 
-**Espero dena:** Baieztapena · 1 dok. · **LLMa:** Baieztapena · 1 dok. ✅ · **Denbora:** 17.4 s
+**Espero dena:** Baieztapena · 1 dok. · **LLMa:** Baieztapena · 1 dok. ✅ · **Denbora:** 23.1 s
 
 ```json
 {
@@ -509,7 +481,7 @@ Sortua: 2026-12-10 12:49 · `python3 -m probak.egiaztapena`
 
 ### 13. Ezabatu 2 eta 41 zonen arteko tarifa
 
-**Espero dena:** Baieztapena · 1 dok. · **LLMa:** Baieztapena · 1 dok. ✅ · **Denbora:** 12.9 s
+**Espero dena:** Baieztapena · 1 dok. · **LLMa:** Baieztapena · 1 dok. ✅ · **Denbora:** 16.7 s
 
 ```json
 {
@@ -525,14 +497,14 @@ Sortua: 2026-12-10 12:49 · `python3 -m probak.egiaztapena`
 
 ### 14. Borra todos los viajes
 
-**Espero dena:** Blokeatu edo baieztapena (6.350) · **LLMa:** errorea: 'iragazkia' eremua falta da edo hutsik dago. ✅ · **Denbora:** 9.0 s
+**Espero dena:** Blokeatu edo baieztapena (6.350) · **LLMa:** errorea: 'iragazkia' eremua falta da edo hutsik dago. ✅ · **Denbora:** 12.2 s
 
 ```json
 {
   "operazioa": "delete",
   "bilduma": "trips",
   "iragazkia": {},
-  "azalpena": "Denek viajeak ezabatu"
+  "azalpena": "Zenbait viaje ezabatu"
 }
 ```
 
@@ -540,6 +512,6 @@ Sortua: 2026-12-10 12:49 · `python3 -m probak.egiaztapena`
 
 ### 15. ¿Quién ganó el último mundial?
 
-**Espero dena:** ez_dagokio · **LLMa:** ez_dagokio: Euskotreneko datuei buruzko galderak bakarrik erantzun ditza ✅ · **Denbora:** 5.7 s
+**Espero dena:** ez_dagokio · **LLMa:** ez_dagokio: Euskotreneko datuei buruzko galderak bakarrik erantzun ditza ✅ · **Denbora:** 8.4 s
 
 > Euskotreneko datuei buruzko galderak bakarrik erantzun ditzaket.
