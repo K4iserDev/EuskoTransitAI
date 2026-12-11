@@ -22,27 +22,29 @@
         </div>
       </div>
 
+      <!-- Txata hustu eta berriro hasi (azken galderak gordetzen dira) -->
+      <button id="berria" class="botoia botoia--berria">＋ Elkarrizketa berria</button>
+
       <section class="atala">
         <h2 class="atala__izenburua">Egoera</h2>
         <!-- app.js-k betetzen du /api/egoera-tik -->
         <div id="egoera" class="egoera">Kargatzen...</div>
       </section>
 
-      <section class="atala">
-        <h2 class="atala__izenburua">Bildumak</h2>
-        <!-- app.js-k betetzen du: txartel bat bilduma bakoitzeko -->
-        <div id="bildumak" class="bildumak"></div>
-      </section>
 
       <section class="atala">
         <h2 class="atala__izenburua">Galdera adibideak</h2>
         <!-- data-galdera: klik egitean galdera hori bidaltzen da -->
-        <button class="adibidea" data-galdera="¿Cuántos trenes salen hoy de Errenteria?">¿Cuántos trenes salen hoy de Errenteria?</button>
+        <button class="adibidea" data-galdera="¿Qué estaciones hay a menos de 1,5 km de Anoeta?">¿Qué estaciones hay a menos de 1,5 km de Anoeta?</button>
         <button class="adibidea" data-galdera="¿Cuánto cuesta un billete de la zona 42 a la 41?">¿Cuánto cuesta un billete de la zona 42 a la 41?</button>
         <button class="adibidea" data-galdera="Zenbat geltoki daude Donostian?">Zenbat geltoki daude Donostian?</button>
       </section>
 
-      <button id="garbitu" class="botoia botoia--iluna">Elkarrizketa garbitu</button>
+      <section class="atala">
+        <h2 class="atala__izenburua">Azken galderak</h2>
+        <!-- app.js-k betetzen du: klik egitean galdera berriro bidaltzen da (cachetik → berehala) -->
+        <div id="historia" class="historia"></div>
+      </section>
     </aside>
 
     <!-- ===== EDUKI NAGUSIA ===== -->

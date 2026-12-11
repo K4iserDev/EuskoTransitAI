@@ -14,7 +14,7 @@ const formularioa = document.getElementById("formularioa");
 const sarrera = document.getElementById("galdera");
 const bidaliBotoia = formularioa.querySelector("button[type=submit]");
 const egoeraDiv = document.getElementById("egoera");
-const bildumakDiv = document.getElementById("bildumak");
+const historiaDiv = document.getElementById("historia");
 
 
 // ----- 2. APIarekin hitz egiteko funtzio laguntzaileak -----
@@ -49,7 +49,7 @@ function beheraJoan() {
 }
 
 
-// ----- 4. Alboko barra: egoera eta bildumak -----
+// ----- 4. Alboko barra: egoera -----
 async function kargatuEgoera() {
   try {
     const datuak = await apiGet("/api/egoera");
@@ -61,13 +61,11 @@ async function kargatuEgoera() {
     egoeraDiv.append(lerroa);
     egoeraDiv.append(sortu("div", "egoera__lerroa", `Eredua: ${datuak.eredua}`));
 
-    bildumakDiv.innerHTML = "";
-    for (const [izena, kopurua] of Object.entries(datuak.bildumak || {})) {
-      const txartela = sortu("div", "bilduma");
-      txartela.append(sortu("div", "bilduma__izena", izena));
-      txartela.append(sortu("div", "bilduma__kopurua", kopurua.toLocaleString("es-ES")));
-      bildumakDiv.append(txartela);
-    }
+    // Bildumak lerro bakarrean: "6 bilduma · 130 geltoki · 6.350 bidaia"
+    const b = datuak.bildumak || {};
+    const kop = (n) => (n ?? 0).toLocaleString("es-ES");
+    egoeraDiv.append(sortu("div", "egoera__lerroa egoera__arina",
+      `${Object.keys(b).length} bilduma · ${kop(b.stations)} geltoki · ${kop(b.trips)} bidaia`));
   } catch (e) {
     egoeraDiv.textContent = "❌ Ezin da zerbitzariarekin konektatu";
   }
@@ -179,8 +177,45 @@ function marraztuBaieztapena(d) {
 }
 
 
+// ----- Azken galderak (historia) -----
+// localStorage-n gordeta: orria berriro kargatzean ere ikusten dira.
+const HISTORIA_GAKOA = "euskotransit_historia";
+const HISTORIA_MAX = 8;
+
+function irakurriHistoria() {
+  try { return JSON.parse(localStorage.getItem(HISTORIA_GAKOA)) || []; }
+  catch { return []; }                     // localStorage ez badago edo hondatuta badago
+}
+
+function marraztuHistoria() {
+  const historia = irakurriHistoria();
+  historiaDiv.innerHTML = "";
+  if (historia.length === 0) {
+    historiaDiv.append(sortu("p", "historia__hutsik", "Oraindik ez dago galderarik."));
+    return;
+  }
+  for (const galdera of historia) {
+    const botoia = sortu("button", "historia__galdera", galdera);   // textContent → segurua
+    botoia.title = galdera;
+    botoia.addEventListener("click", () => {
+      if (!sarrera.disabled) bidaliGaldera(galdera);
+    });
+    historiaDiv.append(botoia);
+  }
+}
+
+function gehituHistoriara(galdera) {
+  const historia = irakurriHistoria().filter((g) => g !== galdera);   // bikoiztuak kendu
+  historia.unshift(galdera);                                           // berriena goian
+  try { localStorage.setItem(HISTORIA_GAKOA, JSON.stringify(historia.slice(0, HISTORIA_MAX))); }
+  catch { /* localStorage gabe: ez da gordetzen, baina txatak funtzionatzen du */ }
+  marraztuHistoria();
+}
+
+
 // ----- 7. Galdera bidali -----
 async function bidaliGaldera(galdera) {
+  gehituHistoriara(galdera);
   gehituErabiltzailea(galdera);
   const kargatzen = gehituLaguntzailea("Pentsatzen...", "kargatzen");
   sarrera.disabled = true;
@@ -249,9 +284,11 @@ document.querySelectorAll(".adibidea").forEach((botoia) => {
   });
 });
 
-document.getElementById("garbitu").addEventListener("click", () => {
-  txata.innerHTML = "";
+document.getElementById("berria").addEventListener("click", () => {
+  txata.innerHTML = "";                    // txata hustu; historia mantentzen da
+  sarrera.focus();
 });
 
 // Orria irekitzean
 kargatuEgoera();
+marraztuHistoria();

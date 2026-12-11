@@ -75,10 +75,18 @@ body {
 .puntua--ondo { background: #34D399; }
 .puntua--txarto { background: #F87171; }
 
-.bildumak { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.bilduma { background: var(--iluna-2); border-radius: 8px; padding: 10px 12px; }
-.bilduma__izena { font-family: var(--mono); font-size: 12px; color: #C9CCD3; }
-.bilduma__kopurua { font-size: 18px; font-weight: 600; margin-top: 2px; }
+.egoera__arina { color: #A3A7B0; font-size: 13px; }
+
+.historia { display: flex; flex-direction: column; gap: 2px; }
+.historia__galdera {
+  text-align: left; background: transparent; color: #C9CCD3;
+  border: none; border-radius: 6px; padding: 7px 10px;
+  font: inherit; font-size: 13px; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;   /* luzeegia → "..." */
+}
+.historia__galdera::before { content: "› "; color: #6B7280; }
+.historia__galdera:hover { background: var(--iluna-2); color: #FFFFFF; }
+.historia__hutsik { margin: 0; font-size: 13px; color: #6B7280; }
 
 .adibidea {
   text-align: left; background: transparent; color: #E8E9EC;
@@ -164,7 +172,8 @@ body {
 }
 .botoia--nagusia { background: var(--azentua); color: var(--txuria); }
 .botoia--nagusia:hover { background: var(--azentua-iluna); }
-.botoia--iluna { background: var(--iluna-2); color: #E8E9EC; margin-top: auto; }
+.botoia--berria { background: transparent; color: #E8E9EC; border: 1px solid #343842; text-align: left; }
+.botoia--berria:hover { background: var(--iluna-2); }
 .botoia--abisua { background: #B45309; color: var(--txuria); }
 .botoia--bigarrena { background: var(--txuria); color: #3A3F49; border: 1px solid #D9D9D2; }
 .botoia:disabled { opacity: .5; cursor: not-allowed; }
