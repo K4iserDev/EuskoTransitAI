@@ -26,14 +26,16 @@ from assistant.balidatzailea import balidatu, aldaketa_da, BalidazioErrorea
 from assistant.exekutatzailea import aurreikusi, exekutatu, ExekuzioErrorea
 from assistant.erregistroa import erregistratu
 from assistant.mapa import mapako_datuak
-from assistant.txantiloiak import erantzun_azkarra        # con los demás imports
+from assistant.txantiloiak import erantzun_azkarra
+import re      # con los demás imports
+from db.konexioa import get_db
 
 
 
 # Baieztapenaren zain dauden aldaketak: {id: (galdera, eragiketa)}
 # Zerbitzarian gordetzen dira: webak id-a bakarrik bidaltzen du, ez eragiketa.
 ZAIN = {}
-import re
+
 
 # Galdera → erantzun osoa. Kontsultak bakarrik (aldaketak inoiz ez).
 CACHE = {}
@@ -50,7 +52,20 @@ def _json_seguru(objektua):
     """MongoDBren motak (ObjectId, datetime...) JSON arruntera bihurtu, webera bidaltzeko."""
     return json.loads(json_util.dumps(objektua))
 
-
+def _geltokia_ebatzi(eragiketa):          # ← NUEVA
+    """$geoNear-en {"geltokia": "Anoeta"} → geltokiaren benetako koordenatuak (MongoDBtik)."""
+    pipeline = eragiketa.get("pipeline") or []
+    if not pipeline or "$geoNear" not in pipeline[0]:
+        return
+    near = pipeline[0]["$geoNear"].get("near", {})
+    izena = near.get("geltokia") if isinstance(near, dict) else None
+    if izena:
+        g = get_db().stations.find_one({"name": {"$regex": "^" + re.escape(izena), "$options": "i"}},
+                                       {"location": 1})
+        if g is None:
+            raise ExekuzioErrorea(f"'{izena}' geltokia ez da aurkitu.")
+        pipeline[0]["$geoNear"]["near"] = g["location"]
+    
 def galdetu(galdera):
     """Galdera bat prozesatu eta webak marrazteko dict bat itzultzen du."""
     gakoa = _gakoa(galdera)
@@ -58,7 +73,6 @@ def galdetu(galdera):
         erantzuna = {**CACHE[gakoa], "cache": True, "llm_ms": 0}
         erregistratu(galdera, erantzuna["eragiketa"], {"kopurua": erantzuna["kopurua"]})
         return erantzuna
-
     # 1) LLMari galdetu tresnekin (tool calling)
     hasiera = time.time()
     try:
@@ -80,6 +94,13 @@ def galdetu(galdera):
     except BalidazioErrorea as e:
         erregistratu(galdera, deia.eragiketa, errorea=str(e))
         return {"mota": "errorea", "mezua": str(e), "eragiketa": _json_seguru(deia.eragiketa)}
+
+    # 3b) Geltokiaren izena → koordenatuak (LLMak ez ditu kopiatzen)      ← NUEVO
+    try:
+        _geltokia_ebatzi(eragiketa)
+    except ExekuzioErrorea as e:
+        erregistratu(galdera, eragiketa, errorea=str(e))
+        return {"mota": "errorea", "mezua": str(e)}
 
     # 4) Aldaketa bada: ez exekutatu, baieztapena eskatu
     if aldaketa_da(eragiketa):
@@ -133,7 +154,6 @@ def baieztatu(id_, bai):
     zain = ZAIN.pop(id_, None)          # atera eta ezabatu: ezin da bi aldiz baieztatu
     if zain is None:
         return {"mota": "errorea", "mezua": "Ez dago aldaketarik id horrekin (iraungita edo erabilita)."}
-    CACHE.clear()        # datuak aldatu dira → gordetako erantzunak zaharkituta
 
     galdera, eragiketa = zain
 
@@ -143,6 +163,8 @@ def baieztatu(id_, bai):
 
     try:
         emaitza = exekutatu(eragiketa)
+        CACHE.clear()        # datuak aldatu dira → gordetako erantzunak zaharkituta
+
     except ExekuzioErrorea as e:
         erregistratu(galdera, eragiketa, baieztatua=True, errorea=str(e))
         return {"mota": "errorea", "mezua": str(e)}
