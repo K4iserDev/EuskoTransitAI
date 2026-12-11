@@ -148,9 +148,8 @@ body {
 
 /* ----- Formularioa ----- */
 .formularioa {
-  margin: 0 40px 28px; max-width: 840px;
-/* línea 153, la caja de escribir */
-  margin: 0 auto 28px; max-width: 840px; width: calc(100% - 80px);  
+  margin: 0 auto 28px; max-width: 840px; width: calc(100% - 80px);
+  display: flex; gap: 8px;
   background: var(--txuria); border: 1px solid #D9D9D2; border-radius: 14px; padding: 8px;
 }
 .formularioa input {
